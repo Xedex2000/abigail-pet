@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1a1b26">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Mein OC Tamagotchi</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #2b2d42, #1a1b26);
+      color: #f8f9fa;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .device {
+      width: 100%;
+      max-width: 380px;
+      background: #232536;
+      border-radius: 32px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 2px 4px rgba(255,255,255,0.1);
+      border: 2px solid #3a3d5c;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      letter-spacing: 1px;
+    }
+    .status-text {
+      font-size: 0.9rem;
+      color: #a9b1d6;
+      margin-top: 4px;
+      min-height: 1.2em;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-box {
+      background: #1a1b26;
+      padding: 8px 10px;
+      border-radius: 12px;
+    }
+    .stat-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      margin-bottom: 4px;
+      color: #c0caf5;
+    }
+    .bar-bg {
+      width: 100%;
+      height: 8px;
+      background: #2f334d;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 99px;
+      transition: width 0.3s ease, background-color 0.3s ease;
+    }
+    .screen {
+      position: relative;
+      width: 100%;
+      height: 290px;
+      background-image: url("images/background-day.png");
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 2px solid #2f334d;
+      margin-bottom: 18px;
+      background-size: cover;
+      background-position: center;
+    }
+    #oc-img {
+       width: 192px;
+  height: 192px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  animation: bounce 2.5s ease-in-out infinite;
+    }
+    #oc-emoji {
+      font-size: 7rem;
+      animation: bounce 2.5s ease-in-out infinite;
+      cursor: pointer;
+    }
+    .sleeping {
+      filter: brightness(0.65);
+    }
+    .sleeping #oc-img, .sleeping #oc-emoji {
+      animation: breathe 4s ease-in-out infinite !important;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes breathe {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(0.95); }
+    }
+    .pop-text {
+      position: absolute;
+      top: 16px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #ff9e64;
+      animation: floatUp 1s ease forwards;
+      pointer-events: none;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-25px); }
+    }
+
+.dialog-box {
+  min-height: 65px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  background: #1a1b26;
+  border: 1px solid #3a3d5c;
+  border-radius: 14px;
+  color: #c0caf5;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  display: flex;
+  align-items: center;
+}
+
+.dialog-box::before {
+  content: "Abigail:";
+  color: #f7768e;
+  font-weight: bold;
+  margin-right: 7px;
+  white-space: nowrap;
+}
+
+    .buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    button {
+      border: none;
+      border-radius: 16px;
+      padding: 14px 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: white;
+      background: #3d59a1;
+      cursor: pointer;
+      transition: transform 0.1s, filter 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    button:active { transform: scale(0.95); }
+    .btn-feed { background: #e0af68; color: #1a1b26; }
+    .btn-pet { background: #f7768e; }
+    .btn-play { background: #7aa2f7; }
+    .btn-sleep { background: #9ece6a; color: #1a1b26; }
+  </style>
+</head>
+<body>
+
+<div class="device">
+  <div class="header">
+    <h1 id="oc-name">Mein OC</h1>
+    <div class="status-text" id="status-text">Alles ist gut!</div>
+  </div>
+
+  <div class="stats">
+    <div class="stat-box">
+      <div class="stat-label"><span>🍖 Hunger</span><span id="val-hunger">100%</span></div>
+      <div class="bar-bg"><div class="bar-fill" id="bar-hunger" style="background:#e0af68;"></div></div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label"><span>❤️ Glück</span><span id="val-happy">100%</span></div>
+      <div class="bar-bg"><div class="bar-fill" id="bar-happy" style="background:#f7768e;"></div></div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label"><span>⚡ Energie</span><span id="val-energy">100%</span></div>
+      <div class="bar-bg"><div class="bar-fill" id="bar-energy" style="background:#9ece6a;"></div></div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label"><span>🎮 Spaß</span><span id="val-fun">100%</span></div>
+      <div class="bar-bg"><div class="bar-fill" id="bar-fun" style="background:#7aa2f7;"></div></div>
+    </div>
+  </div>
+
+ <div class="screen" id="screen">
+  <img id="oc-img" src="" alt="Mein OC" style="display:none;">
+  <div id="oc-emoji">🦊</div>
+</div>
+
+<div class="dialog-box" id="dialog-text">
+  Oh! Hallo! Schön, dass du da bist!
+</div>
+  <div class="buttons">
+    <button class="btn-feed" onclick="actionFeed()">🍖 Füttern</button>
+    <button class="btn-pet" onclick="actionPet()">🤚 Streicheln</button>
+    <button class="btn-play" onclick="actionPlay()">🎮 Spielen</button>
+    <button class="btn-sleep" onclick="actionSleep()" id="btn-sleep">😴 Schlafen</button>
+  </div>
+</div>
+
+<script>
+const BACKGROUNDS = {
+  day: "images/background-day.png",
+  night: "images/background-night.png",
+  rain: "images/background-rain.png"
+};
+
+function setBackground(weather) {
+  const screen = document.querySelector(".screen");
+  screen.style.backgroundImage = `url("${BACKGROUNDS[weather]}")`;
+}
+
+let rainUntil = 0;
+
+function updateTimeBackground() {
+  const hour = new Date().getHours();
+  const now = Date.now();
+
+  if (hour < 6 || hour >= 20) {
+    rainUntil = 0;
+    setBackground("night");
+    return;
+  }
+
+  if (now < rainUntil) {
+    setBackground("rain");
+    return;
+  }
+
+  if (Math.random() < 0.2) {
+    const duration = (10 + Math.random() * 20) * 60 * 1000;
+    rainUntil = now + duration;
+    setBackground("rain");
+  } else {
+    setBackground("day");
+  }
+
+}
+  // ========================================================
+  // HIER KANNST DU DEINEN OC ANPASSEN:
+  // ========================================================
+  const OC_NAME = "Mein OC";
+
+  // Lege deine PNG-Bilder in den Unterordner "images".
+  // und schreibe hier die Dateinamen rein (z.B. "oc_idle.png").
+  // Solange hier "" steht, werden die Emojis als Platzhalter angezeigt.
+  const IMAGES = {
+    idle:  "images/abigail tamagochi neutral.png", // z.B. ""
+    eat:   "images/abigail tamagochi eating.png", // z.B. ""
+    pet:   "images/abigail tamagochi happy.png", // z.B. ""
+    play:  "images/abigail tamagochi playing.png", // z.B. ""
+    sleep: "images/abigail tamagochi sleeping.png", // z.B. ""
+    sad:   "images/abigail tamagochi sad.png"  // z.B. ""
+  };
+
+  const EMOJIS = {
+    idle:  "🦊",
+    eat:   "😋",
+    pet:   "🥰",
+    play:  "🤩",
+    sleep: "😴",
+    sad:   "🥺"
+  };
+
+  // ========================================================
+  // SPIEL-LOGIK (ab hier musst du nichts ändern)
+  // ========================================================
+  document.getElementById("oc-name").textContent = OC_NAME;
+
+  let state = {
+    hunger: 100,
+    happy: 100,
+    energy: 100,
+    fun: 100,
+    sleeping: false,
+    lastUpdate: Date.now()
+  };
+
+  let tempMood = null;
+  let tempTimeout = null;
+
+  function loadState() {
+    const saved = localStorage.getItem("my_oc_save");
+    if (saved) {
+      state = JSON.parse(saved);
+      // Verstrichene Minuten seit dem letzten Schließen berechnen
+      const minutesPassed = (Date.now() - state.lastUpdate) / 60000;
+      applyTimeDecay(minutesPassed);
+    }
+    state.lastUpdate = Date.now();
+    saveState();
+  }
+
+  function saveState() {
+    state.lastUpdate = Date.now();
+    localStorage.setItem("my_oc_save", JSON.stringify(state));
+  }
+
+  function clamp(val) {
+    return Math.max(0, Math.min(100, Math.round(val)));
+  }
+
+  // Wie schnell die Werte pro Minute sinken
+  function applyTimeDecay(minutes) {
+    if (state.sleeping) {
+      state.energy = clamp(state.energy + minutes * 4);
+      state.hunger = clamp(state.hunger - minutes * 0.5);
+    } else {
+      state.hunger = clamp(state.hunger - minutes * 1.2);
+      state.happy  = clamp(state.happy  - minutes * 0.8);
+      state.energy = clamp(state.energy - minutes * 0.9);
+      state.fun    = clamp(state.fun    - minutes * 1.1);
+    }
+  }
+
+  function setTempMood(mood, text) {
+    tempMood = mood;
+    showPopText(text);
+    clearTimeout(tempTimeout);
+    tempTimeout = setTimeout(() => {
+      tempMood = null;
+      updateUI();
+    }, 2000);
+    updateUI();
+  }
+
+  function showPopText(text) {
+    const screen = document.getElementById("screen");
+    const el = document.createElement("div");
+    el.className = "pop-text";
+    el.textContent = text;
+    screen.appendChild(el);
+    setTimeout(() => el.remove(), 1000);
+  }
+
+  // ABIGAILS PERSÖNLICHKEIT
+
+let dialogueUntil = 0;
+
+function say(text, duration = 6000) {
+  document.getElementById("dialog-text").textContent = text;
+  dialogueUntil = Date.now() + duration;
+}
+
+function randomLine(lines) {
+  return lines[Math.floor(Math.random() * lines.length)];
+}
+
+function getIdleDialogue() {
+  if (state.hunger < 25) {
+    return randomLine([
+      "Mein Bäuchlein knurrt ...",
+      "Hast du vielleicht etwas zu essen?",
+      "Ich glaube, ich habe Hunger ..."
+    ]);
+  }
+
+  if (state.energy < 20) {
+    return randomLine([
+      "Ich bin ein bisschen müde ...",
+      "Darf ich mich ausruhen?",
+      "Meine Augen werden ganz schwer ..."
+    ]);
+  }
+
+  if (state.happy < 25 || state.fun < 25) {
+    return randomLine([
+      "Möchtest du etwas mit mir machen?",
+      "Mir ist ein bisschen langweilig ...",
+      "Können wir zusammen spielen?"
+    ]);
+  }
+
+  return randomLine([
+    "Was machen wir als Nächstes?",
+    "Ich bin froh, dass du da bist!",
+    "Hihi ...",
+    "Hier ist es so schön!",
+    "Ich frage mich, was es heute zu entdecken gibt ..."
+  ]);
+}
+
+function automaticDialogue() {
+  if (state.sleeping) return;
+  if (Date.now() < dialogueUntil) return;
+  if (Math.random() > 0.5) return;
+
+  say(getIdleDialogue());
+}
+
+// AKTIONEN
+
+function actionFeed() {
+  if (state.sleeping) {
+    say("Psst ... ich schlafe gerade.");
+    return showPopText("Schläft gerade…");
+  }
+
+  state.hunger = clamp(state.hunger + 25);
+  state.energy = clamp(state.energy + 5);
+  setTempMood("eat", "+25 Hunger!");
+  say(randomLine([
+    "Mmmh! Das schmeckt lecker!",
+    "Danke! Ich hatte wirklich Hunger!",
+    "Nom nom ... darf ich noch mehr haben?"
+  ]));
+  saveState();
+}
+
+function actionPet() {
+  if (state.sleeping) {
+    say("Hihi ... lass mich noch ein bisschen träumen.");
+    return showPopText("Träumt süß…");
+  }
+
+  state.happy = clamp(state.happy + 20);
+  setTempMood("pet", "❤️ +20 Glück!");
+  say(randomLine([
+    "Hihi ... das kitzelt!",
+    "Das ist schön ... mach weiter!",
+    "Ich mag es, wenn du mich streichelst!"
+  ]));
+  saveState();
+}
+
+function actionPlay() {
+  if (state.sleeping) {
+    say("Ich bin gerade im Traumland ...");
+    return showPopText("Erst aufwecken!");
+  }
+
+  if (state.energy < 10) {
+    say("Uff ... ich bin viel zu müde zum Spielen.");
+    return showPopText("Zu müde zum Spielen…");
+  }
+
+  state.fun = clamp(state.fun + 25);
+  state.happy = clamp(state.happy + 10);
+  state.energy = clamp(state.energy - 12);
+  state.hunger = clamp(state.hunger - 8);
+  setTempMood("play", "🎮 +25 Spaß!");
+  say(randomLine([
+    "Juhu! Das macht Spaß!",
+    "Noch einmal! Bitte!",
+    "Hehe! Du bist toll!",
+    "Was spielen wir als Nächstes?"
+  ]));
+  saveState();
+}
+
+function actionSleep() {
+  state.sleeping = !state.sleeping;
+
+  if (state.sleeping) {
+    say("Gute Nacht ... ich kuschle mich ein.");
+  } else {
+    say("Guten Morgen! Ich bin wieder wach!");
+  }
+
+  saveState();
+  updateUI();
+}
+
+  function updateUI() {
+    // Balken & Zahlen
+    ["hunger", "happy", "energy", "fun"].forEach(key => {
+      const val = state[key];
+      document.getElementById(`val-${key}`).textContent = `${val}%`;
+      const bar = document.getElementById(`bar-${key}`);
+      bar.style.width = `${val}%`;
+    });
+
+    // Schlafen-Design
+    const screen = document.getElementById("screen");
+    const sleepBtn = document.getElementById("btn-sleep");
+    if (state.sleeping) {
+      screen.classList.add("sleeping");
+      sleepBtn.innerHTML = "☀️ Aufwecken";
+    } else {
+      screen.classList.remove("sleeping");
+      sleepBtn.innerHTML = "😴 Schlafen";
+    }
+
+    // Aktuelle Stimmung bestimmen
+    let mood = "idle";
+    let statusText = "Alles ist super!";
+    if (state.sleeping) {
+      mood = "sleep";
+      statusText = "Schläft tief und fest…";
+    } else if (tempMood) {
+      mood = tempMood;
+    } else if (state.hunger < 25) {
+      mood = "sad";
+      statusText = "Hat großen Hunger!";
+    } else if (state.energy < 20) {
+      mood = "sad";
+      statusText = "Ist sehr müde…";
+    } else if (state.happy < 25 || state.fun < 25) {
+      mood = "sad";
+      statusText = "Fühlt sich etwas einsam.";
+    }
+    document.getElementById("status-text").textContent = statusText;
+
+    // Bild oder Emoji anzeigen
+    const imgEl = document.getElementById("oc-img");
+    const emojiEl = document.getElementById("oc-emoji");
+    if (IMAGES[mood]) {
+      imgEl.src = IMAGES[mood];
+      imgEl.style.display = "block";
+      emojiEl.style.display = "none";
+    } else {
+      imgEl.style.display = "none";
+      emojiEl.style.display = "block";
+      emojiEl.textContent = EMOJIS[mood];
+    }
+  }
+
+  // Start & automatischer Timer (alle 10 Sekunden)
+  loadState();
+  updateUI();
+  setInterval(() => {
+    applyTimeDecay(10 / 60);
+    saveState();
+    updateUI();
+  }, 10000);
+
+updateTimeBackground();
+setInterval(updateTimeBackground, 60000);
+setInterval(automaticDialogue, 30000);
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => console.log("Abigail ist offline bereit!"))
+      .catch(error => console.error("Service Worker Fehler:", error));
+  });
+}
+
+</script>
+
+</body>
+</html>
