@@ -3,7 +3,7 @@
   "name": "Abigail Tamagotchi",
   "short_name": "Abigail",
   "description": "Kümmere dich um Abigail!",
-  "start_url": "./abigail-pet.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
