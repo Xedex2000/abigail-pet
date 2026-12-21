@@ -1,4 +1,4 @@
-const CACHE_NAME = "abigail-v1";
+const CACHE_NAME = "abigail-v2";
 const ASSETS = [
   "./",
   "./index.html",
@@ -7,7 +7,10 @@ const ASSETS = [
   "./images/background-night.png",
   "./images/background-rain.png",
   "./images/abigail-neutral.png",
-  "./images/abigail-eating.png",
+  "./images/abigail-eating-apple.png",
+  "./images/abigail-eating-burger.png",
+  "./images/abigail-eating-chicken.png",
+  "./images/abigail-drinking-energy.png",
   "./images/abigail-happy.png",
   "./images/abigail-playing.png",
   "./images/abigail-sleeping.png",
