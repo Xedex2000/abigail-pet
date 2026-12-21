@@ -2,564 +2,1378 @@
 <html lang="de">
 <head>
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#1a1b26">
+  <meta name="theme-color" content="#090a0d">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Mein OC Tamagotchi</title>
+  <title>ABIGAIL – Classic Monochrome Magitek Tamagotchi</title>
   <style>
-    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+
+    :root {
+      --ink-void: #090a0d;
+      --ink-panel: #16181f;
+      --ink-elevated: #272b36;
+      --slate-mid: #495062;
+      --silver-muted: #8a92a6;
+      --silver-bright: #d4d8e2;
+      --paper-white: #f5f7fa;
+
+      --frame-outer: var(--silver-bright);
+      --frame-inner: var(--slate-mid);
+      --rune-glow: rgba(245, 247, 250, 0.24);
+      --filigree-opacity: 0.72;
+      --dither-opacity: 0.24;
+      --scanline-opacity: 0.22;
+
+      --bar-hunger: linear-gradient(90deg, #b68436 0%, #d5ae65 65%, #f3d696 100%);
+      --bar-happy: linear-gradient(90deg, #b6536e 0%, #d97891 65%, #f5b4c4 100%);
+      --bar-energy: linear-gradient(90deg, #d4a017 0%, #f5d033 58%, #fff176 100%);
+      --bar-fun: linear-gradient(90deg, #4b74b0 0%, #7aa2d8 65%, #b3cef2 100%);
+      --bar-energy-glow: 0 0 10px rgba(245, 208, 51, 0.55);
+      --bar-warn-mid: linear-gradient(90deg, #b57724 0%, #e0a94d 100%);
+      --bar-warn-low: linear-gradient(90deg, #9e2d2b 0%, #d9534f 100%);
+
+      --font-display: 'Press Start 2P', monospace;
+      --font-ui: 'VT323', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      image-rendering: pixelated;
+    }
+
     body {
       margin: 0;
       padding: 16px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: linear-gradient(135deg, #2b2d42, #1a1b26);
-      color: #f8f9fa;
+      min-height: 100vh;
+      font-family: var(--font-ui);
+      font-size: 20px;
+      color: var(--paper-white);
+      background:
+        radial-gradient(circle at 22% 14%, rgba(212, 216, 226, 0.11), transparent 44%),
+        radial-gradient(circle at 82% 86%, rgba(138, 146, 166, 0.09), transparent 46%),
+        repeating-linear-gradient(
+          45deg,
+          rgba(245, 247, 250, 0.025) 0px,
+          rgba(245, 247, 250, 0.025) 2px,
+          transparent 2px,
+          transparent 8px
+        ),
+        var(--ink-void);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 100vh;
+      gap: 12px;
     }
-    .device {
+
+    .toolbar {
       width: 100%;
-      max-width: 380px;
-      background: #232536;
-      border-radius: 32px;
-      padding: 20px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 2px 4px rgba(255,255,255,0.1);
-      border: 2px solid #3a3d5c;
-    }
-    .header {
-      text-align: center;
-      margin-bottom: 14px;
-    }
-    .header h1 {
-      margin: 0;
-      font-size: 1.4rem;
-      letter-spacing: 1px;
-    }
-    .status-text {
-      font-size: 0.9rem;
-      color: #a9b1d6;
-      margin-top: 4px;
-      min-height: 1.2em;
-    }
-    .stats {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    .stat-box {
-      background: #1a1b26;
-      padding: 8px 10px;
-      border-radius: 12px;
-    }
-    .stat-label {
+      max-width: 432px;
       display: flex;
-      justify-content: space-between;
-      font-size: 0.78rem;
-      margin-bottom: 4px;
-      color: #c0caf5;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--ink-panel);
+      border: 3px solid var(--frame-inner);
+      box-shadow: 4px 4px 0 #040507;
+      clip-path: polygon(
+        0 6px, 6px 6px, 6px 0,
+        calc(100% - 6px) 0, calc(100% - 6px) 6px, 100% 6px,
+        100% calc(100% - 6px), calc(100% - 6px) calc(100% - 6px), calc(100% - 6px) 100%,
+        6px 100%, 6px calc(100% - 6px), 0 calc(100% - 6px)
+      );
     }
-    .bar-bg {
-      width: 100%;
-      height: 8px;
-      background: #2f334d;
-      border-radius: 99px;
-      overflow: hidden;
+
+    .chip-btn {
+      border: 2px solid var(--frame-inner);
+      background: var(--ink-elevated);
+      color: var(--silver-bright);
+      font-family: var(--font-ui);
+      font-size: 1rem;
+      line-height: 1;
+      padding: 6px 9px;
+      box-shadow: 2px 2px 0 #040507;
+      cursor: pointer;
     }
-    .bar-fill {
-      height: 100%;
-      width: 100%;
-      border-radius: 99px;
-      transition: width 0.3s ease, background-color 0.3s ease;
+
+    .chip-btn:hover {
+      border-color: var(--paper-white);
+      color: var(--paper-white);
     }
-    .screen {
+
+    .chip-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+
+    .device {
       position: relative;
       width: 100%;
-      height: 290px;
-      background-image: url("images/background-day.png");
-      border-radius: 20px;
+      max-width: 432px;
+      padding: 16px;
+      background: linear-gradient(180deg, #1b1e27 0%, var(--ink-panel) 55%, #111319 100%);
+      border: 4px solid var(--frame-outer);
+      box-shadow:
+        0 0 0 4px #040507,
+        inset 0 0 0 3px #090a0d,
+        8px 8px 0 #040507;
+      clip-path: polygon(
+        0 12px, 12px 12px, 12px 0,
+        calc(100% - 12px) 0, calc(100% - 12px) 12px, 100% 12px,
+        100% calc(100% - 12px), calc(100% - 12px) calc(100% - 12px), calc(100% - 12px) 100%,
+        12px 100%, 12px calc(100% - 12px), 0 calc(100% - 12px)
+      );
+    }
+
+    .device::after {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      pointer-events: none;
+      opacity: var(--filigree-opacity);
+      border: 1px solid rgba(212, 216, 226, 0.34);
+      box-shadow:
+        inset 0 0 18px var(--rune-glow),
+        inset 0 0 0 3px rgba(9, 10, 13, 0.65);
+    }
+
+    .header {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 12px 10px;
+      margin-bottom: 12px;
+      background: var(--ink-elevated);
+      border: 3px solid var(--frame-inner);
+      box-shadow: inset 0 0 0 2px var(--ink-void), 3px 3px 0 #040507;
+    }
+
+    .header-top {
       display: flex;
       align-items: center;
       justify-content: center;
+      gap: 8px;
+    }
+
+    .rune-sigil {
+      color: var(--silver-bright);
+      font-family: var(--font-display);
+      font-size: 0.65rem;
+      opacity: calc(0.35 + 0.65 * var(--filigree-opacity));
+      text-shadow: 0 0 8px var(--rune-glow);
+    }
+
+    .header h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      letter-spacing: 0.16em;
+      color: var(--paper-white);
+      text-shadow: 2px 2px 0 var(--ink-void);
+    }
+
+    .status-text {
+      margin-top: 6px;
+      font-size: 1.08rem;
+      color: var(--silver-bright);
+      min-height: 1.1em;
+    }
+
+    .header-meta {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .zeni-display {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      background: var(--ink-void);
+      border: 2px solid var(--silver-bright);
+      box-shadow: 2px 2px 0 #040507;
+      color: var(--paper-white);
+      font-family: var(--font-display);
+      font-size: 0.62rem;
+    }
+
+    .screen {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 248px;
       overflow: hidden;
-      border: 2px solid #2f334d;
-      margin-bottom: 18px;
-      background-size: cover;
-      background-position: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      border: 4px solid var(--silver-bright);
+      box-shadow: inset 0 0 0 3px var(--ink-void), 4px 4px 0 #040507;
     }
+
+    .screen.bg-day {
+      background:
+        url("images/background-day.png") center / cover no-repeat,
+        linear-gradient(180deg, #5d82a8 0%, #3a5470 60%, #243346 100%);
+    }
+
+    .screen.bg-night {
+      background:
+        url("images/background-night.png") center / cover no-repeat,
+        linear-gradient(180deg, #121829 0%, #1d293d 62%, #0e1320 100%);
+    }
+
+    .screen.bg-rain {
+      background:
+        url("images/background-rain.png") center / cover no-repeat,
+        linear-gradient(180deg, #3c4d63 0%, #273547 60%, #17202c 100%);
+    }
+
+    .screen::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      opacity: calc(var(--dither-opacity) * 0.45);
+      background-image:
+        radial-gradient(#090a0d 1px, transparent 1px),
+        radial-gradient(#f5f7fa 0.75px, transparent 0.75px);
+      background-size: 4px 4px;
+      background-position: 0 0, 2px 2px;
+    }
+
+    .screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(9, 10, 13, 0.24) 0px,
+        rgba(9, 10, 13, 0.24) 2px,
+        transparent 2px,
+        transparent 4px
+      );
+      opacity: calc(var(--scanline-opacity) * 0.7);
+      box-shadow: inset 0 0 24px rgba(4, 5, 7, 0.48);
+    }
+
+    .rune-particles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      opacity: var(--filigree-opacity);
+    }
+
+    .rune-dot {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: #f6d68b;
+      box-shadow: 0 0 8px rgba(246, 214, 139, 0.55);
+      animation: pixelDrift 5.2s steps(10) infinite;
+    }
+
+    .rune-dot:nth-child(1) { left: 14%; top: 74%; animation-delay: 0s; }
+    .rune-dot:nth-child(2) { left: 82%; top: 66%; background: #7aa2d8; animation-delay: -1.7s; }
+    .rune-dot:nth-child(3) { left: 34%; top: 84%; background: #f5b4c4; animation-delay: -3.1s; }
+    .rune-dot:nth-child(4) { left: 70%; top: 78%; background: #91b875; animation-delay: -4.2s; }
+
+    @keyframes pixelDrift {
+      0% { transform: translateY(0); opacity: 0; }
+      20% { opacity: 0.9; }
+      80% { opacity: 0.6; }
+      100% { transform: translateY(-96px); opacity: 0; }
+    }
+
     #oc-img {
-       width: 192px;
-  height: 192px;
-  object-fit: contain;
-  image-rendering: pixelated;
-  animation: bounce 2.5s ease-in-out infinite;
+      position: relative;
+      z-index: 2;
+      width: 184px;
+      height: 184px;
+      object-fit: contain;
+      filter: contrast(1.05) drop-shadow(4px 4px 0 rgba(9, 10, 13, 0.75));
+      animation: pixelBounce 1.4s steps(4) infinite;
     }
+
     #oc-emoji {
-      font-size: 7rem;
-      animation: bounce 2.5s ease-in-out infinite;
+      position: relative;
+      z-index: 2;
+      font-size: 6.2rem;
+      line-height: 1;
       cursor: pointer;
+      filter: drop-shadow(4px 4px 0 rgba(9, 10, 13, 0.75));
+      animation: pixelBounce 1.4s steps(4) infinite;
     }
+
     .sleeping {
-      filter: brightness(0.65);
+      filter: brightness(0.72) saturate(0.85);
     }
-    .sleeping #oc-img, .sleeping #oc-emoji {
-      animation: breathe 4s ease-in-out infinite !important;
+
+    .sleeping #oc-img,
+    .sleeping #oc-emoji {
+      animation: pixelBreathe 2.4s steps(4) infinite !important;
     }
-    @keyframes bounce {
+
+    @keyframes pixelBounce {
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-8px); }
     }
-    @keyframes breathe {
+
+    @keyframes pixelBreathe {
       0%, 100% { transform: scale(1); }
-      50% { transform: scale(0.95); }
+      50% { transform: scale(0.94); }
     }
+
     .pop-text {
       position: absolute;
       top: 16px;
-      font-size: 1.2rem;
-      font-weight: bold;
-      color: #ff9e64;
-      animation: floatUp 1s ease forwards;
+      z-index: 5;
+      padding: 4px 10px;
+      background: #16181f;
+      border: 2px solid #f6d68b;
+      box-shadow: 3px 3px 0 #040507;
+      color: #fff2a6;
+      font-family: var(--font-display);
+      font-size: 0.54rem;
       pointer-events: none;
+      animation: pixelFloatUp 1.05s steps(8) forwards;
     }
-    @keyframes floatUp {
+
+    @keyframes pixelFloatUp {
       0% { opacity: 1; transform: translateY(0); }
-      100% { opacity: 0; transform: translateY(-25px); }
+      100% { opacity: 0; transform: translateY(-32px); }
     }
 
-.dialog-box {
-  min-height: 65px;
-  padding: 12px 14px;
-  margin-bottom: 14px;
-  background: #1a1b26;
-  border: 1px solid #3a3d5c;
-  border-radius: 14px;
-  color: #c0caf5;
-  font-size: 0.9rem;
-  line-height: 1.5;
-  display: flex;
-  align-items: center;
-}
-
-.dialog-box::before {
-  content: "Abigail:";
-  color: #f7768e;
-  font-weight: bold;
-  margin-right: 7px;
-  white-space: nowrap;
-}
-
-    .buttons {
+    .stats {
+      position: relative;
+      z-index: 1;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 8px;
+      margin-bottom: 12px;
     }
-    button {
-      border: none;
-      border-radius: 16px;
-      padding: 14px 10px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: white;
-      background: #3d59a1;
+
+    .stat-box {
+      padding: 8px 10px;
+      background: var(--ink-elevated);
+      border: 3px solid var(--frame-inner);
+      box-shadow: 3px 3px 0 #040507;
+    }
+
+    .stat-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.06rem;
+      color: var(--silver-bright);
+      margin-bottom: 5px;
+    }
+
+    .stat-label span:last-child {
+      font-family: var(--font-display);
+      font-size: 0.55rem;
+      color: var(--paper-white);
+    }
+
+    .bar-bg {
+      width: 100%;
+      height: 14px;
+      background: var(--ink-void);
+      border: 2px solid var(--silver-muted);
+      padding: 2px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 100%;
+      transition: width 0.25s steps(10);
+      -webkit-mask-image: repeating-linear-gradient(
+        to right,
+        #000 0 8px,
+        transparent 8px 10px
+      );
+      mask-image: repeating-linear-gradient(
+        to right,
+        #000 0 8px,
+        transparent 8px 10px
+      );
+    }
+
+    #bar-energy {
+      box-shadow: var(--bar-energy-glow);
+    }
+
+    .bar-fill.is-mid {
+      background: var(--bar-warn-mid) !important;
+      box-shadow: none;
+    }
+
+    .bar-fill.is-low {
+      background: var(--bar-warn-low) !important;
+      box-shadow: none;
+    }
+
+    .dialog-box {
+      position: relative;
+      z-index: 1;
+      min-height: 64px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      background: var(--ink-elevated);
+      border: 3px solid var(--silver-bright);
+      box-shadow: inset 0 0 0 2px var(--ink-void), 3px 3px 0 #040507;
+      font-size: 1.15rem;
+      line-height: 1.25;
+      color: var(--paper-white);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dialog-box::before {
+      content: "ABIGAIL";
+      flex-shrink: 0;
+      font-family: var(--font-display);
+      font-size: 0.48rem;
+      padding: 5px 6px;
+      color: var(--ink-void);
+      background: var(--silver-bright);
+      border: 2px solid var(--paper-white);
+    }
+
+    .buttons {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .action-btn,
+    .menu-panel button {
+      border: 3px solid var(--silver-bright);
+      padding: 11px 8px;
+      font-family: var(--font-display);
+      font-size: 0.52rem;
+      line-height: 1.5;
+      color: var(--paper-white);
+      background: var(--ink-elevated);
+      box-shadow: 0 4px 0 #040507;
       cursor: pointer;
-      transition: transform 0.1s, filter 0.15s;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
     }
-    button:active { transform: scale(0.95); }
-    .btn-feed { background: #e0af68; color: #1a1b26; }
-    .btn-pet { background: #f7768e; }
-    .btn-play { background: #7aa2f7; }
-    .btn-sleep { background: #9ece6a; color: #1a1b26; }
+
+    .action-btn:hover:not(:disabled),
+    .menu-panel button:hover:not(:disabled) {
+      border-color: var(--paper-white);
+      background: var(--slate-mid);
+    }
+
+    .action-btn:active:not(:disabled),
+    .menu-panel button:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #040507;
+    }
+
+    .action-btn:disabled,
+    .menu-panel button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .action-btn.is-active,
+    .btn-work.is-working {
+      background: var(--paper-white);
+      color: var(--ink-void);
+      border-color: var(--paper-white);
+      box-shadow: 0 4px 0 #040507, 0 0 10px var(--rune-glow);
+    }
+
+    .work-status {
+      position: relative;
+      z-index: 1;
+      margin-top: 10px;
+      padding: 7px 10px;
+      background: var(--ink-void);
+      border: 2px solid var(--silver-bright);
+      box-shadow: 2px 2px 0 #040507;
+      color: var(--paper-white);
+      font-family: var(--font-display);
+      font-size: 0.5rem;
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    .work-status:empty {
+      display: none;
+    }
+
+    .menu-panel {
+      position: relative;
+      z-index: 1;
+      margin-top: 4px;
+      padding: 12px;
+      background: var(--ink-elevated);
+      border: 3px solid var(--silver-bright);
+      box-shadow: 3px 3px 0 #040507;
+    }
+
+    .menu-panel h3 {
+      margin: 0 0 10px;
+      font-family: var(--font-display);
+      font-size: 0.66rem;
+      color: var(--paper-white);
+      text-align: center;
+    }
+
+    .food-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      background: var(--ink-void);
+      border: 2px solid var(--frame-inner);
+      font-size: 1.05rem;
+    }
+
+    .food-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .food-item-meta { color: var(--silver-muted); }
+
+    .food-item-controls {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .food-item select {
+      background: var(--ink-elevated);
+      color: var(--paper-white);
+      border: 2px solid var(--silver-bright);
+      padding: 4px 6px;
+      font-family: var(--font-ui);
+      font-size: 1rem;
+    }
+
+    .menu-panel .back-btn { width: 100%; margin-top: 4px; }
+
+    .empty-orders {
+      margin: 6px 0 8px;
+      text-align: center;
+      color: var(--silver-muted);
+      font-size: 1rem;
+    }
+
+    @media (max-width: 420px) {
+      body { padding: 10px; }
+      .device { padding: 12px; }
+      .screen { height: 216px; }
+      .action-btn { font-size: 0.46rem; padding: 10px 6px; }
+    }
   </style>
 </head>
 <body>
-
-<div class="device">
-  <div class="header">
-    <h1 id="oc-name">Mein OC</h1>
-    <div class="status-text" id="status-text">Alles ist gut!</div>
+  <div class="toolbar" aria-label="Teststeuerung">
+    <button type="button" class="chip-btn" id="btn-sim-min" onclick="simulateOneMinute()" title="Simuliert 1 Minute Echtzeit-Decay">1 Min. Test</button>
   </div>
 
-  <div class="stats">
-    <div class="stat-box">
-      <div class="stat-label"><span>🍖 Hunger</span><span id="val-hunger">100%</span></div>
-      <div class="bar-bg"><div class="bar-fill" id="bar-hunger" style="background:#e0af68;"></div></div>
+  <div class="device">
+    <div class="header">
+      <div class="header-top">
+        <span class="rune-sigil">✦</span>
+        <h1 id="oc-name">ABIGAIL</h1>
+        <span class="rune-sigil">✦</span>
+      </div>
+      <div class="status-text" id="status-text">Alles ist super!</div>
+
+      <div class="header-meta">
+        <div class="zeni-display">
+          <span>◈</span>
+          <span id="zeni-value">50 Z</span>
+        </div>
+      </div>
     </div>
-    <div class="stat-box">
-      <div class="stat-label"><span>❤️ Glück</span><span id="val-happy">100%</span></div>
-      <div class="bar-bg"><div class="bar-fill" id="bar-happy" style="background:#f7768e;"></div></div>
+
+    <div class="screen bg-day" id="screen">
+      <div class="rune-particles" aria-hidden="true">
+        <span class="rune-dot"></span>
+        <span class="rune-dot"></span>
+        <span class="rune-dot"></span>
+        <span class="rune-dot"></span>
+      </div>
+      <img id="oc-img" src="images/abigail-neutral.png" alt="ABIGAIL" style="display:none;">
+      <div id="oc-emoji" onclick="actionPet()" title="Abigail streicheln">🦊</div>
     </div>
-    <div class="stat-box">
-      <div class="stat-label"><span>⚡ Energie</span><span id="val-energy">100%</span></div>
-      <div class="bar-bg"><div class="bar-fill" id="bar-energy" style="background:#9ece6a;"></div></div>
+
+    <div class="stats">
+      <div class="stat-box">
+        <div class="stat-label">
+          <span>🍖 Hunger</span>
+          <span id="val-hunger">100%</span>
+        </div>
+        <div class="bar-bg">
+          <div class="bar-fill" id="bar-hunger" style="background: var(--bar-hunger);"></div>
+        </div>
+      </div>
+
+      <div class="stat-box">
+        <div class="stat-label">
+          <span>❤️ Glück</span>
+          <span id="val-happy">100%</span>
+        </div>
+        <div class="bar-bg">
+          <div class="bar-fill" id="bar-happy" style="background: var(--bar-happy);"></div>
+        </div>
+      </div>
+
+      <div class="stat-box">
+        <div class="stat-label">
+          <span>⚡ Energie</span>
+          <span id="val-energy">100%</span>
+        </div>
+        <div class="bar-bg">
+          <div class="bar-fill" id="bar-energy" style="background: var(--bar-energy);"></div>
+        </div>
+      </div>
+
+      <div class="stat-box">
+        <div class="stat-label">
+          <span>🎮 Spaß</span>
+          <span id="val-fun">100%</span>
+        </div>
+        <div class="bar-bg">
+          <div class="bar-fill" id="bar-fun" style="background: var(--bar-fun);"></div>
+        </div>
+      </div>
     </div>
-    <div class="stat-box">
-      <div class="stat-label"><span>🎮 Spaß</span><span id="val-fun">100%</span></div>
-      <div class="bar-bg"><div class="bar-fill" id="bar-fun" style="background:#7aa2f7;"></div></div>
+
+    <div class="dialog-box" id="dialog-text">
+      Oh! Hallo! Schön, dass du da bist!
+    </div>
+
+    <div class="buttons">
+      <button class="action-btn btn-feed" id="btn-food" onclick="openFoodMenu()">🍽️ Essen</button>
+      <button class="action-btn btn-shop" onclick="openShop()">🛒 Take-away</button>
+      <button class="action-btn btn-pet" onclick="actionPet()">🤚 Streicheln</button>
+      <button class="action-btn btn-play" onclick="actionPlay()">🎮 Spielen</button>
+      <button class="action-btn btn-sleep" onclick="actionSleep()" id="btn-sleep">😴 Schlafen</button>
+      <button class="action-btn btn-work" id="work-btn" type="button" onclick="toggleHomeOffice()">💼 Home-Office</button>
+    </div>
+
+    <div id="work-status" class="work-status" aria-live="polite"></div>
+
+    <div id="food-menu" class="menu-panel" style="display:none;">
+      <h3>🍽️ Abigails Essen</h3>
+      <div id="food-inventory"></div>
+      <button class="back-btn" onclick="closeFoodMenu()">Zurück</button>
+    </div>
+
+    <div id="shop-menu" class="menu-panel" style="display:none;">
+      <h3>🛒 Take-away</h3>
+      <div id="shop-items"></div>
+      <div id="shop-orders"></div>
+      <button class="back-btn" onclick="closeShop()">Zurück</button>
     </div>
   </div>
 
- <div class="screen" id="screen">
-  <img id="oc-img" src="" alt="Mein OC" style="display:none;">
-  <div id="oc-emoji">🦊</div>
-</div>
+  <script>
+    const OC_NAME = "ABIGAIL";
+    const DELIVERY_TIME = 5 * 1000;
+    const WORK_RATE_ZENI_PER_HOUR = 20;
+    const WORK_MAX_MS = 60 * 60 * 1000;
+    const SAVE_KEY = "my_oc_save";
+    const ROUTINE = { wakeUp: 6, bedtime: 22 };
 
-<div class="dialog-box" id="dialog-text">
-  Oh! Hallo! Schön, dass du da bist!
-</div>
-  <div class="buttons">
-    <button class="btn-feed" onclick="actionFeed()">🍖 Füttern</button>
-    <button class="btn-pet" onclick="actionPet()">🤚 Streicheln</button>
-    <button class="btn-play" onclick="actionPlay()">🎮 Spielen</button>
-    <button class="btn-sleep" onclick="actionSleep()" id="btn-sleep">😴 Schlafen</button>
-  </div>
-</div>
+    const IMAGES = {
+      idle:  "images/abigail-neutral.png",
+      eat:   "images/abigail-eating.png",
+      pet:   "images/abigail-happy.png",
+      play:  "images/abigail-playing.png",
+      sleep: "images/abigail-sleeping.png",
+      sad:   "images/abigail-sad.png",
+      work:  "images/abigail-homeoffice.png"
+    };
 
-<script>
-const BACKGROUNDS = {
-  day: "images/background-day.png",
-  night: "images/background-night.png",
-  rain: "images/background-rain.png"
-};
+    const EMOJIS = {
+      idle:  "🦊",
+      eat:   "😋",
+      pet:   "🥰",
+      play:  "🤩",
+      sleep: "😴",
+      sad:   "🥺",
+      work:  "🦊"
+    };
 
-function setBackground(weather) {
-  const screen = document.querySelector(".screen");
-  screen.style.backgroundImage = `url("${BACKGROUNDS[weather]}")`;
-}
+    const previousVisit = Number(localStorage.getItem("abigail_last_visit"));
+    const absenceMs = previousVisit ? Date.now() - previousVisit : 0;
+    localStorage.setItem("abigail_last_visit", Date.now());
 
-let rainUntil = 0;
+    let state = {
+      hunger: 100,
+      happy: 100,
+      energy: 100,
+      fun: 100,
+      zeni: 50,
+      inventory: { apple: 0, burger: 0, chicken: 0 },
+      orders: [],
+      sleeping: false,
+      sleepOverride: null,
+      lastScheduledSleep: null,
+      workStartedAt: null,
+      lastUpdate: Date.now(),
+      moodBg: "day"
+    };
 
-function updateTimeBackground() {
-  const hour = new Date().getHours();
-  const now = Date.now();
+    let tempMood = null;
+    let tempTimeout = null;
+    let shopTimer = null;
+    let dialogueUntil = 0;
 
-  if (hour < 6 || hour >= 20) {
-    rainUntil = 0;
-    setBackground("night");
-    return;
-  }
-
-  if (now < rainUntil) {
-    setBackground("rain");
-    return;
-  }
-
-  if (Math.random() < 0.2) {
-    const duration = (10 + Math.random() * 20) * 60 * 1000;
-    rainUntil = now + duration;
-    setBackground("rain");
-  } else {
-    setBackground("day");
-  }
-
-}
-  // ========================================================
-  // HIER KANNST DU DEINEN OC ANPASSEN:
-  // ========================================================
-  const OC_NAME = "Mein OC";
-
-  // Lege deine PNG-Bilder in den Unterordner "images".
-  // und schreibe hier die Dateinamen rein (z.B. "oc_idle.png").
-  // Solange hier "" steht, werden die Emojis als Platzhalter angezeigt.
-  const IMAGES = {
-    idle:  "images/abigail tamagochi neutral.png", // z.B. ""
-    eat:   "images/abigail tamagochi eating.png", // z.B. ""
-    pet:   "images/abigail tamagochi happy.png", // z.B. ""
-    play:  "images/abigail tamagochi playing.png", // z.B. ""
-    sleep: "images/abigail tamagochi sleeping.png", // z.B. ""
-    sad:   "images/abigail tamagochi sad.png"  // z.B. ""
-  };
-
-  const EMOJIS = {
-    idle:  "🦊",
-    eat:   "😋",
-    pet:   "🥰",
-    play:  "🤩",
-    sleep: "😴",
-    sad:   "🥺"
-  };
-
-  // ========================================================
-  // SPIEL-LOGIK (ab hier musst du nichts ändern)
-  // ========================================================
-  document.getElementById("oc-name").textContent = OC_NAME;
-
-  let state = {
-    hunger: 100,
-    happy: 100,
-    energy: 100,
-    fun: 100,
-    sleeping: false,
-    lastUpdate: Date.now()
-  };
-
-  let tempMood = null;
-  let tempTimeout = null;
-
-  function loadState() {
-    const saved = localStorage.getItem("my_oc_save");
-    if (saved) {
-      state = JSON.parse(saved);
-      // Verstrichene Minuten seit dem letzten Schließen berechnen
-      const minutesPassed = (Date.now() - state.lastUpdate) / 60000;
-      applyTimeDecay(minutesPassed);
+    function isNightTime(date = new Date()) {
+      const hour = date.getHours();
+      return hour >= ROUTINE.bedtime || hour < ROUTINE.wakeUp;
     }
-    state.lastUpdate = Date.now();
-    saveState();
-  }
 
-  function saveState() {
-    state.lastUpdate = Date.now();
-    localStorage.setItem("my_oc_save", JSON.stringify(state));
-  }
-
-  function clamp(val) {
-    return Math.max(0, Math.min(100, Math.round(val)));
-  }
-
-  // Wie schnell die Werte pro Minute sinken
-  function applyTimeDecay(minutes) {
-    if (state.sleeping) {
-      state.energy = clamp(state.energy + minutes * 4);
-      state.hunger = clamp(state.hunger - minutes * 0.5);
-    } else {
-      state.hunger = clamp(state.hunger - minutes * 1.2);
-      state.happy  = clamp(state.happy  - minutes * 0.8);
-      state.energy = clamp(state.energy - minutes * 0.9);
-      state.fun    = clamp(state.fun    - minutes * 1.1);
+    function getAutoBackground(date = new Date()) {
+      return isNightTime(date) ? "night" : "day";
     }
-  }
 
-  function setTempMood(mood, text) {
-    tempMood = mood;
-    showPopText(text);
-    clearTimeout(tempTimeout);
-    tempTimeout = setTimeout(() => {
-      tempMood = null;
+    function saveState() {
+      state.lastUpdate = Date.now();
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn("Konnte Spielstand nicht speichern:", err);
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) {
+          state.sleeping = isNightTime();
+          state.lastScheduledSleep = state.sleeping;
+          state.moodBg = getAutoBackground();
+          saveState();
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return;
+        state = {
+          ...state,
+          ...parsed,
+          inventory: { apple: 0, burger: 0, chicken: 0, ...(parsed.inventory || {}) },
+          orders: Array.isArray(parsed.orders) ? parsed.orders : []
+        };
+        if (typeof state.workStartedAt !== "number") {
+          state.workStartedAt = null;
+        }
+        const prev = typeof state.lastUpdate === "number" ? state.lastUpdate : Date.now();
+        const elapsedMin = Math.max(0, (Date.now() - prev) / 60000);
+        if (elapsedMin > 0) {
+          applyTimeDecay(elapsedMin, prev);
+        }
+        state.moodBg = getAutoBackground();
+        if (state.workStartedAt && state.energy <= 0) {
+          stopHomeOffice("Offline-KO – ich habe mein Home-Office beendet.");
+        }
+      } catch (err) {
+        console.warn("Spielstand konnte nicht geladen werden:", err);
+      }
+    }
+
+    function simulateOneMinute() {
+      applyTimeDecay(1, Date.now() - 60000);
+      if (state.workStartedAt && state.energy <= 0) {
+        stopHomeOffice("Ich bin komplett KO – Auto-Feierabend!");
+      } else {
+        showPopText("⏱️ -1 Min.");
+      }
+      saveState();
       updateUI();
-    }, 2000);
+      updateWorkUI();
+    }
+
+    function setMoodBackground(mood) {
+      state.moodBg = mood;
+      const screen = document.getElementById("screen");
+      screen.classList.remove("bg-day", "bg-night", "bg-rain");
+      screen.classList.add(`bg-${mood}`);
+    }
+
+    function clamp(val) {
+      return Math.max(0, Math.min(100, val));
+    }
+
+    function applyTimeDecay(minutes, startTime = Date.now() - minutes * 60000) {
+      let remaining = Math.max(0, minutes);
+      let currentTime = startTime;
+
+      while (remaining > 0) {
+        const step = Math.min(1, remaining);
+        currentTime += step * 60000;
+
+        const scheduledSleep = isNightTime(new Date(currentTime));
+        if (state.lastScheduledSleep !== scheduledSleep) {
+          state.sleepOverride = null;
+          state.lastScheduledSleep = scheduledSleep;
+        }
+        state.sleeping = state.sleepOverride === null ? scheduledSleep : state.sleepOverride;
+
+        if (state.sleeping) {
+          state.energy = clamp(state.energy + step * 4);
+          state.hunger = clamp(state.hunger - step * 0.5);
+        } else if (state.workStartedAt) {
+          state.energy = clamp(state.energy - step * 0.25);
+          state.fun = clamp(state.fun - step * 0.6);
+          state.hunger = clamp(state.hunger - step * 1.1);
+          state.happy = clamp(state.happy - step * 0.5);
+        } else {
+          state.hunger = clamp(state.hunger - step * 1.2);
+          state.happy = clamp(state.happy - step * 0.8);
+          state.energy = clamp(state.energy - step * 0.9);
+          state.fun = clamp(state.fun - step * 1.1);
+        }
+
+        remaining -= step;
+      }
+
+      setMoodBackground(getAutoBackground());
+    }
+
+    function say(text, duration = 6000) {
+      document.getElementById("dialog-text").textContent = text;
+      dialogueUntil = Date.now() + duration;
+    }
+
+    function randomLine(lines) {
+      return lines[Math.floor(Math.random() * lines.length)];
+    }
+
+    function getIdleDialogue() {
+      if (state.workStartedAt) {
+        return randomLine([
+          "Gleich ist die Tabelle fertig ...",
+          "Im Home-Office läuft's richtig gut!",
+          "Kurz noch tippen, dann ist Feierabend."
+        ]);
+      }
+      if (state.hunger < 25) {
+        return randomLine(["Mein Bäuchlein knurrt ...", "Hast du vielleicht etwas zu essen?"]);
+      }
+      if (state.energy < 20) {
+        return randomLine(["Ich bin ein bisschen müde ...", "Meine Augen werden ganz schwer ..."]);
+      }
+      if (state.happy < 25 || state.fun < 25) {
+        return randomLine(["Möchtest du etwas mit mir machen?", "Mir ist ein bisschen langweilig ..."]);
+      }
+      return randomLine(["Was machen wir als Nächstes?", "Ich bin froh, dass du da bist!", "Hihi ..."]);
+    }
+
+    function automaticDialogue() {
+      if (state.sleeping || Date.now() < dialogueUntil || Math.random() > 0.5) return;
+      document.getElementById("dialog-text").textContent = getIdleDialogue();
+    }
+
+    function autonomousActivity() {
+      if (state.sleeping || state.energy < 20 || Date.now() < dialogueUntil || Math.random() > 0.25) return;
+      const pick = Math.floor(Math.random() * 3);
+      if (pick === 0) {
+        state.happy = clamp(state.happy + 2);
+        state.fun = clamp(state.fun + 4);
+        say("Ich lese gerade ein bisschen. Das ist gemütlich!");
+        showPopText("📖 Abigail liest");
+      } else if (pick === 1) {
+        state.fun = clamp(state.fun + 6);
+        state.energy = clamp(state.energy - 3);
+        setTempMood("play", "🎮 Abigail spielt");
+        say("Hihi! Ich spiele gerade ein bisschen!");
+      } else {
+        state.energy = clamp(state.energy + 4);
+        say("Ich mache gerade eine kleine Pause ...");
+        showPopText("☁️ Abigail entspannt");
+      }
+      saveState();
+      updateUI();
+    }
+
+    function showPopText(text) {
+      const screen = document.getElementById("screen");
+      const el = document.createElement("div");
+      el.className = "pop-text";
+      el.textContent = text;
+      screen.appendChild(el);
+      setTimeout(() => el.remove(), 1050);
+    }
+
+    function setTempMood(mood, text) {
+      tempMood = mood;
+      showPopText(text);
+      clearTimeout(tempTimeout);
+      tempTimeout = setTimeout(() => {
+        tempMood = null;
+        updateUI();
+      }, 2000);
+      updateUI();
+    }
+
+    function calcWorkReward(elapsedMs) {
+      const clampedMs = Math.max(0, Math.min(elapsedMs, WORK_MAX_MS));
+      return Math.floor((clampedMs / (60 * 60 * 1000)) * WORK_RATE_ZENI_PER_HOUR);
+    }
+
+    function toggleHomeOffice() {
+      if (state.workStartedAt) {
+        stopHomeOffice();
+      } else {
+        startHomeOffice();
+      }
+    }
+
+    function startHomeOffice() {
+      if (state.sleeping) {
+        say("Ich schlafe gerade – weck mich erst!");
+        return;
+      }
+      if (state.energy < 15) {
+        say("Zu müde fürs Home-Office…");
+        return;
+      }
+      state.workStartedAt = Date.now();
+      say("Monochrom-Terminal aktiv! Ich arbeite im Home-Office.");
+      saveState();
+      updateUI();
+      updateWorkUI();
+    }
+
+    function stopHomeOffice(reasonText = null) {
+      if (!state.workStartedAt) return;
+      const elapsedMs = Date.now() - state.workStartedAt;
+      const reward = calcWorkReward(elapsedMs);
+      const mins = Math.floor(elapsedMs / 60000);
+      state.workStartedAt = null;
+      state.zeni += reward;
+      saveState();
+      updateUI();
+      updateWorkUI();
+      say(reasonText || `Feierabend nach ${mins} Min.! +${reward} Zeni verdient.`);
+    }
+
+    function actionPet() {
+      if (state.workStartedAt) {
+        say("Psst ... ich bin gerade im Home-Office. Mach erst Feierabend!");
+        return showPopText("Bei der Arbeit…");
+      }
+      if (state.sleeping) {
+        say("Hihi ... lass mich noch ein bisschen träumen.");
+        return showPopText("Träumt süß…");
+      }
+      state.happy = clamp(state.happy + 20);
+      setTempMood("pet", "❤️ +20 Glück");
+      say(randomLine([
+        "Hihi ... das kitzelt!",
+        "Das ist schön ... mach weiter!",
+        "Ich mag es, wenn du mich streichelst!",
+        "Hihi ... das Silber-Band kitzelt!"
+      ]));
+      saveState();
+    }
+
+    function actionPlay() {
+      if (state.workStartedAt) {
+        say("Keine Zeit zum Spielen – die Tabelle wartet!");
+        return showPopText("Bei der Arbeit…");
+      }
+      if (state.sleeping) {
+        say("Ich bin gerade im Traumland ...");
+        return showPopText("Erst aufwecken!");
+      }
+      if (state.energy < 10) {
+        say("Uff ... ich bin viel zu müde zum Spielen.");
+        return showPopText("Zu müde…");
+      }
+      state.fun = clamp(state.fun + 25);
+      state.happy = clamp(state.happy + 10);
+      state.energy = clamp(state.energy - 5);
+      state.hunger = clamp(state.hunger - 8);
+      setTempMood("play", "🎮 +25 Spaß");
+      say(randomLine([
+        "Juhu! Das macht Spaß!",
+        "Noch eine Runde! Bitte!",
+        "Hehe! Gewonnen!",
+        "Was spielen wir als Nächstes?",
+        "Juhu! Schatten-Fangen macht riesigen Spaß!"
+      ]));
+      saveState();
+    }
+
+    function actionSleep() {
+      state.sleeping = !state.sleeping;
+      state.sleepOverride = state.sleeping;
+      if (state.sleeping && state.workStartedAt) {
+        stopHomeOffice("Für den Schlaf habe ich mein Home-Office beendet.");
+      }
+      const hour = new Date().getHours();
+      if (state.sleeping) {
+        say("Gute Nacht ... die Runen dimmen.");
+      } else if (hour >= 6 && hour < 12) {
+        say("Guten Morgen! Wieder voll da!");
+      } else if (hour >= 12 && hour < 18) {
+        say("Hallo! Ich bin wieder wach!");
+      } else {
+        say("Ich bin wieder wach ... ist es nicht schon spät?");
+      }
+      saveState();
+      updateUI();
+      updateWorkUI();
+    }
+
+    function openFoodMenu(announce = true) {
+      if (state.workStartedAt) {
+        say("Im Home-Office esse ich nichts – im Take-away kannst du aber schon bestellen.");
+        showPopText("Bei der Arbeit…");
+        return;
+      }
+      document.querySelector(".buttons").style.display = "none";
+      document.getElementById("shop-menu").style.display = "none";
+      document.getElementById("food-menu").style.display = "block";
+      if (announce) {
+        say("Mal schauen, was noch im Vorrat ist ...");
+      }
+
+      const foods = [
+        { id: "apple", name: "Apfel", icon: "🍎", hunger: 10 },
+        { id: "burger", name: "Burger", icon: "🍔", hunger: 25 },
+        { id: "chicken", name: "Brathähnchen", icon: "🍗", hunger: 50 }
+      ];
+
+      document.getElementById("food-inventory").innerHTML = foods.map(food => {
+        const amount = state.inventory[food.id] || 0;
+        return `
+          <div class="food-item">
+            <div class="food-item-row">
+              <strong>${food.icon} ${food.name} × ${amount}</strong>
+              <span class="food-item-meta">+${food.hunger} Hunger</span>
+            </div>
+            <div class="food-item-controls">
+              <button onclick="feedFood('${food.id}')" ${amount <= 0 ? "disabled" : ""}>Essen</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function closeFoodMenu() {
+      document.getElementById("food-menu").style.display = "none";
+      document.querySelector(".buttons").style.display = "grid";
+    }
+
+    function feedFood(foodId) {
+      if (state.sleeping) {
+        say("Mhh ... noch 5 Minuten...");
+        return;
+      }
+      if (state.workStartedAt) {
+        say("Keine Pause im Home-Office – mach erst Feierabend!");
+        return showPopText("Bei der Arbeit…");
+      }
+
+      const map = {
+        apple: { hunger: 10, energy: 2, lines: ["Mmmh, knackiger Apfel!", "Lecker Apfel – schön frisch!", "Ein Apfel geht immer."] },
+        burger: { hunger: 25, energy: 5, lines: ["Lecker Burger! Mein Favorit!", "Oh ja, ein Burger genau zur richtigen Zeit.", "Mmmh, der Burger ist genial!"] },
+        chicken: { hunger: 50, energy: 10, lines: ["Lecker Hähnchen!", "Mmmh, Brathähnchen – so saftig!", "Danke dir, das Hähnchen ist der Hammer!"] }
+      };
+
+      const item = map[foodId];
+      if (!item || (state.inventory[foodId] || 0) <= 0) return;
+
+      state.inventory[foodId]--;
+      state.hunger = clamp(state.hunger + item.hunger);
+      state.energy = clamp(state.energy + item.energy);
+      setTempMood("eat", `+${item.hunger} Hunger`);
+      say(randomLine(item.lines));
+      saveState();
+      openFoodMenu(false);
+    }
+
+    function openShop() {
+      document.querySelector(".buttons").style.display = "none";
+      document.getElementById("food-menu").style.display = "none";
+      document.getElementById("shop-menu").style.display = "block";
+      completeOrders();
+      renderShop();
+      if (!shopTimer) {
+        shopTimer = setInterval(() => {
+          completeOrders();
+          renderOrders();
+        }, 1000);
+      }
+    }
+
+    function closeShop() {
+      document.getElementById("shop-menu").style.display = "none";
+      document.querySelector(".buttons").style.display = "grid";
+      if (shopTimer) {
+        clearInterval(shopTimer);
+        shopTimer = null;
+      }
+    }
+
+    function renderShop() {
+      const foods = [
+        { id: "apple", name: "Apfel", icon: "🍎", price: 2 },
+        { id: "burger", name: "Burger", icon: "🍔", price: 4 },
+        { id: "chicken", name: "Brathähnchen", icon: "🍗", price: 7 }
+      ];
+      document.getElementById("shop-items").innerHTML = foods.map(food => `
+        <div class="food-item">
+          <div class="food-item-row">
+            <strong>${food.icon} ${food.name}</strong>
+            <span class="food-item-meta">${food.price} Z / Stück</span>
+          </div>
+          <div class="food-item-controls">
+            <select id="qty-${food.id}">
+              <option value="1">1 Stück</option>
+              <option value="5">5 Stück</option>
+              <option value="10">10 Stück</option>
+            </select>
+            <button onclick="orderFood('${food.id}')">Bestellen</button>
+          </div>
+        </div>
+      `).join("");
+      renderOrders();
+    }
+
+    function orderFood(foodId) {
+      const prices = { apple: 2, burger: 4, chicken: 7 };
+      const qty = Number(document.getElementById(`qty-${foodId}`).value);
+      const total = prices[foodId] * qty;
+      if (state.zeni < total) {
+        say("Dafür habe ich nicht genug Zeni!");
+        return;
+      }
+      state.zeni -= total;
+      state.orders.push({ food: foodId, quantity: qty, deliveryAt: Date.now() + DELIVERY_TIME });
+      saveState();
+      updateUI();
+      renderShop();
+      say(randomLine(["Deine Bestellung ist unterwegs!", "Die Lieferkapsel ist gleich da!", "Yay, Nachschub kommt!"]));
+    }
+
+    function completeOrders() {
+      const now = Date.now();
+      let changed = false;
+      state.orders = state.orders.filter(order => {
+        if (now >= order.deliveryAt) {
+          state.inventory[order.food] = (state.inventory[order.food] || 0) + order.quantity;
+          changed = true;
+          return false;
+        }
+        return true;
+      });
+      if (changed) {
+        saveState();
+        updateUI();
+        if (document.getElementById("food-menu").style.display === "block") {
+          openFoodMenu(false);
+        }
+      }
+    }
+
+    function renderOrders() {
+      const container = document.getElementById("shop-orders");
+      if (!container) return;
+      if (!state.orders.length) {
+        container.innerHTML = `<p class="empty-orders">Keine offenen Bestellungen.</p>`;
+        return;
+      }
+      const names = { apple: "🍎 Äpfel", burger: "🍔 Burger", chicken: "🍗 Brathähnchen" };
+      container.innerHTML = state.orders.map(order => {
+        const rem = Math.max(0, order.deliveryAt - Date.now());
+        const m = Math.floor(rem / 60000);
+        const s = Math.floor((rem % 60000) / 1000);
+        return `
+          <div class="food-item">
+            <div class="food-item-row">
+              <strong>${names[order.food]} × ${order.quantity}</strong>
+              <span class="food-item-meta">${m}:${String(s).padStart(2, "0")}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateWorkUI() {
+      const btn = document.getElementById("work-btn");
+      const status = document.getElementById("work-status");
+      if (!btn || !status) return;
+      if (!state.workStartedAt) {
+        btn.textContent = "💼 Home-Office";
+        btn.classList.remove("is-working");
+        btn.disabled = Boolean(state.sleeping);
+        status.textContent = "";
+        return;
+      }
+      const elapsedMs = Date.now() - state.workStartedAt;
+      const mins = Math.floor(elapsedMs / 60000);
+      const secs = Math.floor((elapsedMs % 60000) / 1000);
+      const reward = calcWorkReward(elapsedMs);
+      btn.textContent = "☕ Feierabend";
+      btn.classList.add("is-working");
+      btn.disabled = false;
+      status.textContent = `Aktiv ${mins}m ${String(secs).padStart(2, "0")}s · ~${reward} Zeni`;
+    }
+
+    function updateUI() {
+      document.getElementById("oc-name").textContent = OC_NAME;
+      document.getElementById("zeni-value").textContent = `${Math.floor(state.zeni)} Z`;
+
+      ["hunger", "happy", "energy", "fun"].forEach(key => {
+        const rounded = Math.round(state[key]);
+        document.getElementById(`val-${key}`).textContent = `${rounded}%`;
+        const bar = document.getElementById(`bar-${key}`);
+        bar.style.width = `${rounded}%`;
+        bar.classList.toggle("is-low", rounded < 25);
+        bar.classList.toggle("is-mid", rounded >= 25 && rounded < 50);
+      });
+
+      const screen = document.getElementById("screen");
+      const sleepBtn = document.getElementById("btn-sleep");
+      if (state.sleeping) {
+        screen.classList.add("sleeping");
+        sleepBtn.innerHTML = "☀️ Aufwecken";
+        sleepBtn.classList.add("is-active");
+      } else {
+        screen.classList.remove("sleeping");
+        sleepBtn.innerHTML = "😴 Schlafen";
+        sleepBtn.classList.remove("is-active");
+      }
+
+      const isWorking = Boolean(state.workStartedAt);
+      const petBtn = document.querySelector(".btn-pet");
+      const playBtn = document.querySelector(".btn-play");
+      const foodBtn = document.getElementById("btn-food");
+      if (petBtn) petBtn.disabled = isWorking;
+      if (playBtn) playBtn.disabled = isWorking;
+      if (foodBtn) foodBtn.disabled = isWorking;
+
+      let mood = "idle";
+      let statusText = "Alles ist super!";
+      if (state.sleeping) {
+        mood = "sleep";
+        statusText = "Schläft tief und fest…";
+      } else if (tempMood) {
+        mood = tempMood;
+      } else if (state.workStartedAt) {
+        mood = "work";
+        statusText = "Im Magitek-Home-Office…";
+      } else if (state.hunger < 25) {
+        mood = "sad";
+        statusText = "Hat großen Hunger!";
+      } else if (state.energy < 20) {
+        mood = "sad";
+        statusText = "Ist sehr müde…";
+      } else if (state.happy < 25 || state.fun < 25) {
+        mood = "sad";
+        statusText = "Fühlt sich etwas einsam.";
+      }
+      document.getElementById("status-text").textContent = statusText;
+
+      const imgEl = document.getElementById("oc-img");
+      const emojiEl = document.getElementById("oc-emoji");
+      const src = IMAGES[mood];
+      emojiEl.title = isWorking ? "Abigail arbeitet gerade" : "Abigail streicheln";
+
+      if (src) {
+        imgEl.onload = () => {
+          imgEl.style.display = "block";
+          emojiEl.style.display = "none";
+        };
+        imgEl.onerror = () => {
+          imgEl.style.display = "none";
+          emojiEl.style.display = "block";
+          emojiEl.textContent = EMOJIS[mood] || "🦊";
+        };
+        if (imgEl.getAttribute("src") !== src) {
+          imgEl.src = src;
+        } else if (imgEl.complete && imgEl.naturalWidth > 0) {
+          imgEl.style.display = "block";
+          emojiEl.style.display = "none";
+        }
+      } else {
+        imgEl.removeAttribute("src");
+        imgEl.style.display = "none";
+        emojiEl.style.display = "block";
+        emojiEl.textContent = EMOJIS[mood] || "🦊";
+      }
+    }
+
+    loadState();
+    setMoodBackground(state.moodBg || getAutoBackground());
+    completeOrders();
     updateUI();
-  }
+    updateWorkUI();
 
-  function showPopText(text) {
-    const screen = document.getElementById("screen");
-    const el = document.createElement("div");
-    el.className = "pop-text";
-    el.textContent = text;
-    screen.appendChild(el);
-    setTimeout(() => el.remove(), 1000);
-  }
-
-  // ABIGAILS PERSÖNLICHKEIT
-
-let dialogueUntil = 0;
-
-function say(text, duration = 6000) {
-  document.getElementById("dialog-text").textContent = text;
-  dialogueUntil = Date.now() + duration;
-}
-
-function randomLine(lines) {
-  return lines[Math.floor(Math.random() * lines.length)];
-}
-
-function getIdleDialogue() {
-  if (state.hunger < 25) {
-    return randomLine([
-      "Mein Bäuchlein knurrt ...",
-      "Hast du vielleicht etwas zu essen?",
-      "Ich glaube, ich habe Hunger ..."
-    ]);
-  }
-
-  if (state.energy < 20) {
-    return randomLine([
-      "Ich bin ein bisschen müde ...",
-      "Darf ich mich ausruhen?",
-      "Meine Augen werden ganz schwer ..."
-    ]);
-  }
-
-  if (state.happy < 25 || state.fun < 25) {
-    return randomLine([
-      "Möchtest du etwas mit mir machen?",
-      "Mir ist ein bisschen langweilig ...",
-      "Können wir zusammen spielen?"
-    ]);
-  }
-
-  return randomLine([
-    "Was machen wir als Nächstes?",
-    "Ich bin froh, dass du da bist!",
-    "Hihi ...",
-    "Hier ist es so schön!",
-    "Ich frage mich, was es heute zu entdecken gibt ..."
-  ]);
-}
-
-function automaticDialogue() {
-  if (state.sleeping) return;
-  if (Date.now() < dialogueUntil) return;
-  if (Math.random() > 0.5) return;
-
-  say(getIdleDialogue());
-}
-
-// AKTIONEN
-
-function actionFeed() {
-  if (state.sleeping) {
-    say("Psst ... ich schlafe gerade.");
-    return showPopText("Schläft gerade…");
-  }
-
-  state.hunger = clamp(state.hunger + 25);
-  state.energy = clamp(state.energy + 5);
-  setTempMood("eat", "+25 Hunger!");
-  say(randomLine([
-    "Mmmh! Das schmeckt lecker!",
-    "Danke! Ich hatte wirklich Hunger!",
-    "Nom nom ... darf ich noch mehr haben?"
-  ]));
-  saveState();
-}
-
-function actionPet() {
-  if (state.sleeping) {
-    say("Hihi ... lass mich noch ein bisschen träumen.");
-    return showPopText("Träumt süß…");
-  }
-
-  state.happy = clamp(state.happy + 20);
-  setTempMood("pet", "❤️ +20 Glück!");
-  say(randomLine([
-    "Hihi ... das kitzelt!",
-    "Das ist schön ... mach weiter!",
-    "Ich mag es, wenn du mich streichelst!"
-  ]));
-  saveState();
-}
-
-function actionPlay() {
-  if (state.sleeping) {
-    say("Ich bin gerade im Traumland ...");
-    return showPopText("Erst aufwecken!");
-  }
-
-  if (state.energy < 10) {
-    say("Uff ... ich bin viel zu müde zum Spielen.");
-    return showPopText("Zu müde zum Spielen…");
-  }
-
-  state.fun = clamp(state.fun + 25);
-  state.happy = clamp(state.happy + 10);
-  state.energy = clamp(state.energy - 12);
-  state.hunger = clamp(state.hunger - 8);
-  setTempMood("play", "🎮 +25 Spaß!");
-  say(randomLine([
-    "Juhu! Das macht Spaß!",
-    "Noch einmal! Bitte!",
-    "Hehe! Du bist toll!",
-    "Was spielen wir als Nächstes?"
-  ]));
-  saveState();
-}
-
-function actionSleep() {
-  state.sleeping = !state.sleeping;
-
-  if (state.sleeping) {
-    say("Gute Nacht ... ich kuschle mich ein.");
-  } else {
-    say("Guten Morgen! Ich bin wieder wach!");
-  }
-
-  saveState();
-  updateUI();
-}
-
-  function updateUI() {
-    // Balken & Zahlen
-    ["hunger", "happy", "energy", "fun"].forEach(key => {
-      const val = state[key];
-      document.getElementById(`val-${key}`).textContent = `${val}%`;
-      const bar = document.getElementById(`bar-${key}`);
-      bar.style.width = `${val}%`;
-    });
-
-    // Schlafen-Design
-    const screen = document.getElementById("screen");
-    const sleepBtn = document.getElementById("btn-sleep");
-    if (state.sleeping) {
-      screen.classList.add("sleeping");
-      sleepBtn.innerHTML = "☀️ Aufwecken";
-    } else {
-      screen.classList.remove("sleeping");
-      sleepBtn.innerHTML = "😴 Schlafen";
+    if (state.workStartedAt && state.energy <= 0) {
+      stopHomeOffice("Ich bin komplett KO – ich mache jetzt Feierabend!");
+    } else if (absenceMs >= 2 * 24 * 60 * 60 * 1000) {
+      say("Du bist wieder da! Ich habe dich wirklich vermisst ...");
+    } else if (absenceMs >= 12 * 60 * 60 * 1000) {
+      say("Du bist wieder da! Ich habe dich vermisst!");
+    } else if (absenceMs >= 60 * 60 * 1000) {
+      say("Wo warst du denn? Hihi!");
+    } else if (absenceMs >= 5 * 60 * 1000) {
+      say("Oh! Du bist wieder da!");
     }
 
-    // Aktuelle Stimmung bestimmen
-    let mood = "idle";
-    let statusText = "Alles ist super!";
-    if (state.sleeping) {
-      mood = "sleep";
-      statusText = "Schläft tief und fest…";
-    } else if (tempMood) {
-      mood = tempMood;
-    } else if (state.hunger < 25) {
-      mood = "sad";
-      statusText = "Hat großen Hunger!";
-    } else if (state.energy < 20) {
-      mood = "sad";
-      statusText = "Ist sehr müde…";
-    } else if (state.happy < 25 || state.fun < 25) {
-      mood = "sad";
-      statusText = "Fühlt sich etwas einsam.";
+    setInterval(() => {
+      applyTimeDecay(10 / 60, Date.now() - 10000);
+      if (state.workStartedAt && state.energy <= 0) {
+        stopHomeOffice("Ich bin komplett KO – Auto-Feierabend!");
+        return;
+      }
+      saveState();
+      updateUI();
+      updateWorkUI();
+    }, 10000);
+
+    setInterval(() => {
+      if (state.workStartedAt) updateWorkUI();
+    }, 1000);
+
+    setInterval(automaticDialogue, 30000);
+    setInterval(autonomousActivity, 60000);
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js")
+          .then(() => console.log("Abigail ist offline bereit!"))
+          .catch(err => console.error("Service Worker Fehler:", err));
+      });
     }
-    document.getElementById("status-text").textContent = statusText;
-
-    // Bild oder Emoji anzeigen
-    const imgEl = document.getElementById("oc-img");
-    const emojiEl = document.getElementById("oc-emoji");
-    if (IMAGES[mood]) {
-      imgEl.src = IMAGES[mood];
-      imgEl.style.display = "block";
-      emojiEl.style.display = "none";
-    } else {
-      imgEl.style.display = "none";
-      emojiEl.style.display = "block";
-      emojiEl.textContent = EMOJIS[mood];
-    }
-  }
-
-  // Start & automatischer Timer (alle 10 Sekunden)
-  loadState();
-  updateUI();
-  setInterval(() => {
-    applyTimeDecay(10 / 60);
-    saveState();
-    updateUI();
-  }, 10000);
-
-updateTimeBackground();
-setInterval(updateTimeBackground, 60000);
-setInterval(automaticDialogue, 30000);
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js")
-      .then(() => console.log("Abigail ist offline bereit!"))
-      .catch(error => console.error("Service Worker Fehler:", error));
-  });
-}
-
-</script>
-
+  </script>
 </body>
 </html>
