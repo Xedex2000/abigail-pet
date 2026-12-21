@@ -596,9 +596,6 @@
   </style>
 </head>
 <body>
-  <div class="toolbar" aria-label="Teststeuerung">
-    <button type="button" class="chip-btn" id="btn-sim-min" onclick="simulateOneMinute()" title="Simuliert 1 Minute Echtzeit-Decay">1 Min. Test</button>
-  </div>
 
   <div class="device">
     <div class="header">
@@ -703,18 +700,22 @@
     const OC_NAME = "ABIGAIL";
     const DELIVERY_TIME = 5 * 1000;
     const WORK_RATE_ZENI_PER_HOUR = 20;
-    const WORK_MAX_MS = 60 * 60 * 1000;
+    const WORK_MAX_MS = 8 * 60 * 60 * 1000;
     const SAVE_KEY = "my_oc_save";
     const ROUTINE = { wakeUp: 6, bedtime: 22 };
 
     const IMAGES = {
-      idle:  "images/abigail-neutral.png",
-      eat:   "images/abigail-eating.png",
-      pet:   "images/abigail-happy.png",
-      play:  "images/abigail-playing.png",
-      sleep: "images/abigail-sleeping.png",
-      sad:   "images/abigail-sad.png",
-      work:  "images/abigail-homeoffice.png"
+      idle:         "images/abigail-neutral.png",
+      eat:          "images/abigail-eating-burger.png",
+      eat_apple:    "images/abigail-eating-apple.png",
+      eat_burger:   "images/abigail-eating-burger.png",
+      eat_chicken:  "images/abigail-eating-chicken.png",
+      eat_drink:    "images/abigail-drinking-energy.png",
+      pet:          "images/abigail-happy.png",
+      play:         "images/abigail-playing.png",
+      sleep:        "images/abigail-sleeping.png",
+      sad:          "images/abigail-sad.png",
+      work:         "images/abigail-homeoffice.png"
     };
 
     const EMOJIS = {
@@ -737,7 +738,7 @@
       energy: 100,
       fun: 100,
       zeni: 50,
-      inventory: { apple: 0, burger: 0, chicken: 0 },
+      inventory: { apple: 0, burger: 0, chicken: 0, energy_drink: 0 },
       orders: [],
       sleeping: false,
       sleepOverride: null,
@@ -757,8 +758,12 @@
       return hour >= ROUTINE.bedtime || hour < ROUTINE.wakeUp;
     }
 
-    function getAutoBackground(date = new Date()) {
-      return isNightTime(date) ? "night" : "day";
+    function getAutoBackground() {
+      if (isNightTime()) return "night";
+      // z. B. ca. 15 % Regenwahrscheinlichkeit tagsüber, stabil pro Stunde
+      const hour = new Date().getHours();
+      const rainHash = (hour * 37) % 100;
+      return rainHash < 15 ? "rain" : "day";
     }
 
     function saveState() {
@@ -785,7 +790,7 @@
         state = {
           ...state,
           ...parsed,
-          inventory: { apple: 0, burger: 0, chicken: 0, ...(parsed.inventory || {}) },
+          inventory: { apple: 0, burger: 0, chicken: 0, energy_drink: 0, ...(parsed.inventory || {}) },
           orders: Array.isArray(parsed.orders) ? parsed.orders : []
         };
         if (typeof state.workStartedAt !== "number") {
@@ -820,6 +825,7 @@
     function setMoodBackground(mood) {
       state.moodBg = mood;
       const screen = document.getElementById("screen");
+      if (!screen) return;
       screen.classList.remove("bg-day", "bg-night", "bg-rain");
       screen.classList.add(`bg-${mood}`);
     }
@@ -847,7 +853,7 @@
           state.energy = clamp(state.energy + step * 4);
           state.hunger = clamp(state.hunger - step * 0.5);
         } else if (state.workStartedAt) {
-          state.energy = clamp(state.energy - step * 0.25);
+          state.energy = clamp(state.energy - step * 1.1);
           state.fun = clamp(state.fun - step * 0.6);
           state.hunger = clamp(state.hunger - step * 1.1);
           state.happy = clamp(state.happy - step * 0.5);
@@ -899,7 +905,7 @@
     }
 
     function autonomousActivity() {
-      if (state.sleeping || state.energy < 20 || Date.now() < dialogueUntil || Math.random() > 0.25) return;
+      if (state.sleeping || state.workStartedAt || state.energy < 20 || Date.now() < dialogueUntil || Math.random() > 0.25) return;
       const pick = Math.floor(Math.random() * 3);
       if (pick === 0) {
         state.happy = clamp(state.happy + 2);
@@ -1067,7 +1073,8 @@
       const foods = [
         { id: "apple", name: "Apfel", icon: "🍎", hunger: 10 },
         { id: "burger", name: "Burger", icon: "🍔", hunger: 25 },
-        { id: "chicken", name: "Brathähnchen", icon: "🍗", hunger: 50 }
+        { id: "chicken", name: "Brathähnchen", icon: "🍗", hunger: 50 },
+        { id: "energy_drink", name: "Energy Drink", icon: "⚡", hunger: 5 }
       ];
 
       document.getElementById("food-inventory").innerHTML = foods.map(food => {
@@ -1102,21 +1109,46 @@
       }
 
       const map = {
-        apple: { hunger: 10, energy: 2, lines: ["Mmmh, knackiger Apfel!", "Lecker Apfel – schön frisch!", "Ein Apfel geht immer."] },
-        burger: { hunger: 25, energy: 5, lines: ["Lecker Burger! Mein Favorit!", "Oh ja, ein Burger genau zur richtigen Zeit.", "Mmmh, der Burger ist genial!"] },
-        chicken: { hunger: 50, energy: 10, lines: ["Lecker Hähnchen!", "Mmmh, Brathähnchen – so saftig!", "Danke dir, das Hähnchen ist der Hammer!"] }
-      };
+       apple: {
+         hunger: 10,
+         energy: 2,
+         mood: "eat_apple",
+         popText: "+10 Hunger, +2 Energie",
+         lines: ["Mmmh, knackiger Apfel!", "Lecker Apfel – schön frisch!", "Ein Apfel geht immer."]
+       },
+         burger: {
+         hunger: 25,
+         energy: 5,
+         mood: "eat_burger",
+         popText: "+25 Hunger, +5 Energie",
+         lines: ["Lecker Burger! Mein Favorit!", "Oh ja, ein Burger genau zur richtigen Zeit.", "Mmmh, der Burger ist genial!"]
+       },
+         chicken: {
+         hunger: 50,
+         energy: 10,
+         mood: "eat_chicken",
+         popText: "+50 Hunger, +10 Energie",
+         lines: ["Lecker Hähnchen!", "Mmmh, Brathähnchen – so saftig!", "Danke dir, das Hähnchen ist der Hammer!"]
+       },
+         energy_drink: {
+         hunger: 5,
+         energy: 30,
+         mood: "eat_drink",
+         popText: "+30 Energie, +5 Hunger",
+         lines: ["Zisch! Jetzt bin ich wieder wach!", "Oh, ein Energy Drink – die Runen kribbeln!", "Kurz wach, aber mein Magen ist kaum voller."]
+       }
+     };
 
-      const item = map[foodId];
-      if (!item || (state.inventory[foodId] || 0) <= 0) return;
+     const item = map[foodId];
+     if (!item || (state.inventory[foodId] || 0) <= 0) return;
 
-      state.inventory[foodId]--;
-      state.hunger = clamp(state.hunger + item.hunger);
-      state.energy = clamp(state.energy + item.energy);
-      setTempMood("eat", `+${item.hunger} Hunger`);
-      say(randomLine(item.lines));
-      saveState();
-      openFoodMenu(false);
+     state.inventory[foodId]--;
+     state.hunger = clamp(state.hunger + item.hunger);
+     state.energy = clamp(state.energy + item.energy);
+     setTempMood(item.mood || "eat", `+${item.hunger} Hunger`);
+     say(randomLine(item.lines));
+     saveState();
+     openFoodMenu(false);
     }
 
     function openShop() {
@@ -1146,7 +1178,8 @@
       const foods = [
         { id: "apple", name: "Apfel", icon: "🍎", price: 2 },
         { id: "burger", name: "Burger", icon: "🍔", price: 4 },
-        { id: "chicken", name: "Brathähnchen", icon: "🍗", price: 7 }
+        { id: "chicken", name: "Brathähnchen", icon: "🍗", price: 7 },
+        { id: "energy_drink", name: "Energy Drink", icon: "⚡", price: 5 }
       ];
       document.getElementById("shop-items").innerHTML = foods.map(food => `
         <div class="food-item">
@@ -1168,7 +1201,7 @@
     }
 
     function orderFood(foodId) {
-      const prices = { apple: 2, burger: 4, chicken: 7 };
+      const prices = { apple: 2, burger: 4, chicken: 7, energy_drink: 5 };
       const qty = Number(document.getElementById(`qty-${foodId}`).value);
       const total = prices[foodId] * qty;
       if (state.zeni < total) {
@@ -1210,7 +1243,7 @@
         container.innerHTML = `<p class="empty-orders">Keine offenen Bestellungen.</p>`;
         return;
       }
-      const names = { apple: "🍎 Äpfel", burger: "🍔 Burger", chicken: "🍗 Brathähnchen" };
+      const names = { apple: "🍎 Äpfel", burger: "🍔 Burger", chicken: "🍗 Brathähnchen", energy_drink: "⚡ Energy Drinks" };
       container.innerHTML = state.orders.map(order => {
         const rem = Math.max(0, order.deliveryAt - Date.now());
         const m = Math.floor(rem / 60000);
@@ -1272,13 +1305,12 @@
         sleepBtn.classList.remove("is-active");
       }
 
-      const isWorking = Boolean(state.workStartedAt);
-      const petBtn = document.querySelector(".btn-pet");
-      const playBtn = document.querySelector(".btn-play");
-      const foodBtn = document.getElementById("btn-food");
-      if (petBtn) petBtn.disabled = isWorking;
-      if (playBtn) playBtn.disabled = isWorking;
-      if (foodBtn) foodBtn.disabled = isWorking;
+     const isWorking = Boolean(state.workStartedAt);
+          
+     if (sleepBtn) {
+      sleepBtn.disabled = isWorking;
+      sleepBtn.title = isWorking ? "Im Home-Office wird nicht geschlafen." : "";
+     }
 
       let mood = "idle";
       let statusText = "Alles ist super!";
