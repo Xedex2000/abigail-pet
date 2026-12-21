@@ -1,33 +1,57 @@
-
 const CACHE_NAME = "abigail-v1";
-
-const FILES_TO_CACHE = [
+const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./images/abigail tamagochi neutral.png",
-  "./images/abigail tamagochi eating.png",
-  "./images/abigail tamagochi happy.png",
-  "./images/abigail tamagochi playing.png",
-  "./images/abigail tamagochi sleeping.png",
-  "./images/abigail tamagochi sad.png",
   "./images/background-day.png",
   "./images/background-night.png",
   "./images/background-rain.png",
-  "./images/icon-192.png",
-  "./images/icon-512.png"
+  "./images/abigail-neutral.png",
+  "./images/abigail-eating.png",
+  "./images/abigail-happy.png",
+  "./images/abigail-playing.png",
+  "./images/abigail-sleeping.png",
+  "./images/abigail-sad.png",
+  "./images/abigail-homeoffice.png"
 ];
 
-self.addEventListener("install", event => {
+self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(FILES_TO_CACHE))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
   );
+  self.skipWaiting();
 });
 
-self.addEventListener("fetch", event => {
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((key) => key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      )
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") return;
+
   event.respondWith(
-    caches.match(event.request).then(cached => {
-      return cached || fetch(event.request);
+    caches.match(event.request).then((cached) => {
+      if (cached) return cached;
+
+      return fetch(event.request)
+        .then((response) => {
+          const url = new URL(event.request.url);
+          if (response.ok && url.origin === self.location.origin) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match("./index.html"));
     })
   );
 });
