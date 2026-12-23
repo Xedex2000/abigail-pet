@@ -16,6 +16,8 @@ const ASSETS = [
   "./images/abigail-sleeping.png",
   "./images/abigail-sad.png",
   "./images/abigail-homeoffice.png"
+  "./images/abigail-walk.png",
+  "./images/walk-meadow.png",
 ];
 
 self.addEventListener("install", (event) => {
