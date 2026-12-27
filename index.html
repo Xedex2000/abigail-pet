@@ -69,6 +69,218 @@
       gap: 12px;
     }
 
+.rps-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(120, 190, 255, 0.12), transparent 65%),
+        #10131c;
+    }
+
+    .rps-duel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      color: var(--paper-white);
+      margin-top: 2px;
+    }
+
+    .rps-vs {
+      font-size: 0.6rem;
+      color: var(--silver-muted);
+    }
+
+    .rps-result {
+      font-family: var(--font-display);
+      font-size: 0.52rem;
+      color: #fff2a6;
+      text-align: center;
+      min-height: 1.2em;
+    }
+
+    .rps-choices {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      width: 100%;
+    }
+
+    .rps-btn {
+      background: var(--ink-elevated);
+      border: 2px solid var(--silver-bright);
+      box-shadow: 2px 2px 0 #040507;
+      color: var(--paper-white);
+      font-family: var(--font-display);
+      font-size: 0.52rem;
+      padding: 8px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .rps-btn:hover:not(:disabled) {
+      background: var(--slate-mid);
+    }
+
+    .rps-btn:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .ttt-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(120, 190, 255, 0.12), transparent 65%),
+        #10131c;
+    }
+
+    .ttt-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 54px);
+  gap: 5px;
+}
+
+.ttt-cell {
+  width: 54px;
+  height: 48px;
+  background: var(--ink-elevated);
+  border: 2px solid var(--silver-bright);
+  box-shadow: 2px 2px 0 #040507;
+  color: var(--paper-white);
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+    .ttt-cell:disabled {
+      cursor: default;
+      opacity: 0.92;
+    }
+
+    .ttt-cell.is-win {
+      border-color: #fff2a6;
+      box-shadow: 0 0 10px var(--rune-glow);
+      color: #fff2a6;
+    }
+
+    .minigame-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      background: rgba(9, 10, 13, 0.58);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .minigame-overlay.is-open {
+      display: flex;
+    }
+
+    .minigame-frame {
+  width: 100%;
+  max-width: 300px;
+  min-height: 196px;
+  max-height: 100%;
+  height: auto;
+  background: #10131c;
+  border: 3px solid var(--silver-bright);
+  box-shadow:
+    0 0 0 2px #040507,
+    0 10px 24px rgba(0, 0, 0, 0.65),
+    inset 0 0 18px rgba(110, 175, 255, 0.14);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+    .minigame-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-display);
+      font-size: 0.48rem;
+      color: var(--paper-white);
+      background: var(--ink-panel);
+      border-bottom: 2px solid var(--silver-bright);
+      padding: 6px 8px;
+      z-index: 2;
+    }
+
+    .mg-close {
+      background: #252b3b;
+      color: var(--paper-white);
+      border: 1px solid var(--silver-bright);
+      font-family: var(--font-display);
+      font-size: 0.45rem;
+      padding: 2px 5px;
+      cursor: pointer;
+    }
+
+    .mg-close:hover {
+      background: #3a435c;
+    }
+
+    .minigame-arena {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(120, 190, 255, 0.12), transparent 65%),
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 24px 24px, 24px 24px;
+    }
+
+    .rune-target {
+      position: absolute;
+      top: -36px;
+      width: 34px;
+      height: 34px;
+      border: 2px solid var(--paper-white);
+      background: var(--ink-elevated);
+      color: #fff2a6;
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      box-shadow: 2px 2px 0 #040507, 0 0 10px var(--rune-glow);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: runeFall 2s linear forwards;
+    }
+
+    .rune-target:active {
+      transform: scale(0.88);
+    }
+
+    @keyframes runeFall {
+      from { transform: translateY(0); }
+      to   { transform: translateY(205px); }
+    }
+
     .toolbar {
       width: 100%;
       max-width: 432px;
@@ -192,7 +404,7 @@
       flex-wrap: wrap;
     }
 
-    .zeni-display {
+  .zeni-display {
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -204,7 +416,7 @@
       font-family: var(--font-display);
       font-size: 0.62rem;
     }
-
+  
     .screen {
       position: relative;
       z-index: 1;
@@ -245,6 +457,10 @@
 
     .screen.walk-meadow {
       background-image: url("images/walk-meadow.png") !important;
+    }
+
+    .screen.walk-meadow-night {
+      background-image: url("images/walk-meadow-night.png") !important;
     }
 
     @keyframes walkScroll {
@@ -332,7 +548,8 @@
       animation: pixelBounce 1.4s steps(4) infinite;
     }
 
-    .sleeping {
+    .sleeping,
+    .screen.walk-meadow-night {
       filter: brightness(0.72) saturate(0.85);
     }
 
@@ -626,6 +843,7 @@
           <span>◈</span>
           <span id="zeni-value">50 Z</span>
         </div>
+<button type="button" class="chip-btn" id="sfx-toggle" onclick="toggleSound()" title="Sound an/aus">🔊</button>
       </div>
     </div>
 
@@ -638,7 +856,34 @@
       </div>
       <img id="oc-img" src="images/abigail-neutral.png" alt="ABIGAIL" style="display:none;">
       <div id="oc-emoji" onclick="actionPet()" title="Abigail streicheln">🦊</div>
-    </div>
+
+      <div class="minigame-overlay" id="minigame-overlay" aria-live="polite">
+        <div class="minigame-frame">
+          <div class="minigame-hud">
+            <span id="mg-time">Zeit: 10s</span>
+            <span id="mg-score">Runen: 0</span>
+            <button type="button" class="mg-close" id="mg-close" title="Abbrechen">✕</button>
+          </div>
+          <div class="minigame-arena" id="minigame-arena"></div>
+         <div class="ttt-wrap" id="ttt-wrap" style="display:none;">
+            <div class="ttt-grid" id="ttt-grid"></div>
+          </div>
+          <div class="rps-wrap" id="rps-wrap" style="display:none;">
+            <div class="rps-duel">
+              <span id="rps-player-pick">?</span>
+              <span class="rps-vs">VS</span>
+              <span id="rps-ai-pick">?</span>
+            </div>
+            <div class="rps-result" id="rps-result">Wähle deinen Zug!</div>
+            <div class="rps-choices">
+              <button type="button" class="rps-btn" onclick="playRpsRound('rock')">🪨<span>Stein</span></button>
+              <button type="button" class="rps-btn" onclick="playRpsRound('paper')">📄<span>Papier</span></button>
+              <button type="button" class="rps-btn" onclick="playRpsRound('scissors')">✂️<span>Schere</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div> 
 
     <div class="stats">
       <div class="stat-box">
@@ -711,6 +956,17 @@
       <div id="shop-orders"></div>
       <button class="back-btn" onclick="closeShop()">Zurück</button>
     </div>
+
+    <div id="game-menu" class="menu-panel" style="display:none;">
+      <h3>🎮 Minispiele</h3>
+     <div class="buttons">
+        <button type="button" onclick="launchMinigame('runes')">✦ Runen-Fangen</button>
+        <button type="button" onclick="launchMinigame('ttt')">◈ Tic-Tac-Toe</button>
+        <button type="button" onclick="launchMinigame('rps')">✂️ SSP-Duell</button>
+      </div>
+      <button type="button" class="back-btn" onclick="closeGameMenu()">Zurück</button>
+    </div>
+
   </div>
 
   <script>
@@ -875,6 +1131,13 @@
         }
         state.sleeping = state.sleepOverride === null ? scheduledSleep : state.sleepOverride;
 
+        if (state.sleeping && state.workStartedAt) {
+          stopHomeOffice("Es ist Schlafenszeit – ich habe mein Home-Office beendet.");
+        }
+        if (state.sleeping && state.walkStartedAt) {
+          stopWalk("Es ist Schlafenszeit – ich bin vom Spaziergang heimgegangen.");
+        }
+
         if (state.sleeping) {
           state.energy = clamp(state.energy + step * 4);
           state.hunger = clamp(state.hunger - step * 0.5);
@@ -972,6 +1235,77 @@
       el.textContent = text;
       screen.appendChild(el);
       setTimeout(() => el.remove(), 1050);
+    }
+
+let soundEnabled = localStorage.getItem("abigail_sfx") !== "off";
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!soundEnabled) return null;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.08, type = "square", delay = 0, gainPeak = 0.05) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      const start = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(gainPeak, start + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(start);
+      osc.stop(start + duration + 0.02);
+    }
+
+    const SFX = {
+      click:   () => playTone(520, 0.045, "square", 0, 0.03),
+      runeHit: () => { playTone(780, 0.05, "triangle", 0, 0.05); playTone(1040, 0.06, "triangle", 0.045, 0.045); },
+      move:    () => playTone(440, 0.05, "square", 0, 0.03),
+      win:     () => {
+        playTone(523.25, 0.09, "square", 0, 0.05);
+        playTone(659.25, 0.09, "square", 0.09, 0.05);
+        playTone(783.99, 0.16, "square", 0.18, 0.055);
+      },
+      lose:    () => {
+        playTone(330, 0.11, "sawtooth", 0, 0.04);
+        playTone(246.94, 0.18, "sawtooth", 0.11, 0.04);
+      },
+      eat:     () => {
+        playTone(460, 0.06, "triangle", 0, 0.045);
+        playTone(580, 0.07, "triangle", 0.07, 0.045);
+      },
+      pet:     () => {
+        playTone(660, 0.08, "sine", 0, 0.05);
+        playTone(880, 0.12, "sine", 0.07, 0.045);
+      }
+    };
+
+    function updateSoundUI() {
+      const btn = document.getElementById("sfx-toggle");
+      if (!btn) return;
+      btn.textContent = soundEnabled ? "🔊" : "🔇";
+      btn.classList.toggle("is-active", !soundEnabled);
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem("abigail_sfx", soundEnabled ? "on" : "off");
+      updateSoundUI();
+      if (soundEnabled) SFX.click();
     }
 
     function setTempMood(mood, text) {
@@ -1116,6 +1450,7 @@
         return showPopText("Träumt süß…");
       }
       state.happy = clamp(state.happy + 20);
+      SFX.pet();
       setTempMood("pet", "❤️ +20 Glück");
       say(randomLine([
         "Hihi ... das kitzelt!",
@@ -1126,7 +1461,30 @@
       saveState();
     }
 
+    let minigame = {
+      active: false,
+      score: 0,
+      endsAt: 0,
+      spawnTimer: null,
+      tickTimer: null
+    };
+
+    function openGameMenu() {
+      document.querySelector(".buttons").style.display = "none";
+      document.getElementById("food-menu").style.display = "none";
+      document.getElementById("shop-menu").style.display = "none";
+      document.getElementById("game-menu").style.display = "block";
+      say("Welches Spiel sollen wir starten?");
+    }
+
+    function closeGameMenu() {
+      document.getElementById("game-menu").style.display = "none";
+      document.querySelector(".buttons").style.display = "grid";
+    }
+
+
     function actionPlay() {
+      if (minigame.active || ttt.active || rps.active) return;
       if (state.workStartedAt) {
         say("Keine Zeit zum Spielen – das Projekt im Home-Office muss erst fertig!");
         return showPopText("Bei der Arbeit…");
@@ -1143,19 +1501,421 @@
         say("Uff ... ich bin viel zu müde zum Spielen.");
         return showPopText("Zu müde…");
       }
-      state.fun = clamp(state.fun + 25);
-      state.happy = clamp(state.happy + 10);
+      openGameMenu();
+    }
+
+    function startPlayMinigame() {
+      const overlay = document.getElementById("minigame-overlay");
+      const arena = document.getElementById("minigame-arena");
+      if (!overlay || !arena) return;
+
+      arena.innerHTML = "";
+      minigame.active = true;
+      minigame.score = 0;
+      minigame.endsAt = Date.now() + 10000;
+
+      document.getElementById("mg-score").textContent = "Runen: 0";
+      document.getElementById("mg-time").textContent = "Zeit: 10s";
+      overlay.classList.add("is-open");
+
+      const closeBtn = document.getElementById("mg-close");
+      if (closeBtn) closeBtn.onclick = finishPlayMinigame;
+
+      say("Fang die Runen ein! ✦");
+
+      const updateHud = () => {
+        const rem = Math.max(0, Math.ceil((minigame.endsAt - Date.now()) / 1000));
+        document.getElementById("mg-time").textContent = `Zeit: ${rem}s`;
+        if (rem <= 0) finishPlayMinigame();
+      };
+
+      spawnRune();
+      minigame.spawnTimer = setInterval(spawnRune, 650);
+      minigame.tickTimer = setInterval(updateHud, 200);
+    }
+
+    function spawnRune() {
+      if (!minigame.active) return;
+      const arena = document.getElementById("minigame-arena");
+      if (!arena) return;
+
+      const symbols = ["✦", "◈", "✧"];
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "rune-target";
+      btn.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+      const maxLeft = Math.max(0, arena.clientWidth - 38);
+      btn.style.left = `${Math.floor(Math.random() * maxLeft)}px`;
+
+      btn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  if (!minigame.active) return;
+  minigame.score += 1;
+  SFX.runeHit();
+  document.getElementById("mg-score").textContent = `Runen: ${minigame.score}`;
+  btn.remove();
+});
+
+      btn.addEventListener("animationend", () => btn.remove());
+      arena.appendChild(btn);
+    }
+
+    function finishPlayMinigame() {
+      if (!minigame.active) return;
+      minigame.active = false;
+      clearInterval(minigame.spawnTimer);
+      clearInterval(minigame.tickTimer);
+      minigame.spawnTimer = null;
+      minigame.tickTimer = null;
+
+      const overlay = document.getElementById("minigame-overlay");
+      const arena = document.getElementById("minigame-arena");
+      if (arena) arena.innerHTML = "";
+      if (overlay) overlay.classList.remove("is-open");
+
+      const hits = minigame.score;
+      const funGain = Math.min(35, 10 + hits * 3);
+      const happyGain = Math.min(20, 4 + hits * 2);
+      const zeniGain = Math.floor(hits / 2);
+
+      state.fun = clamp(state.fun + funGain);
+      state.happy = clamp(state.happy + happyGain);
       state.energy = clamp(state.energy - 5);
       state.hunger = clamp(state.hunger - 8);
-      setTempMood("play", "🎮 +25 Spaß");
-      say(randomLine([
-        "Juhu! Das macht Spaß!",
-        "Noch eine Runde! Bitte!",
-        "Hehe! Gewonnen!",
-        "Was spielen wir als Nächstes?",
-        "Juhu! Schatten-Fangen macht riesigen Spaß!"
-      ]));
+      state.zeni += zeniGain;
+
+      setTempMood("play", `🎮 +${funGain} Spaß${zeniGain ? ` · +${zeniGain} Z` : ""}`);
+      say(
+        hits >= 5
+          ? `Wow, ${hits} Runen gefangen! Das war mega!`
+          : `${hits} Runen erwischt – hat trotzdem Spaß gemacht!`
+      );
       saveState();
+      updateUI();
+    }
+
+    let ttt = {
+      active: false,
+      board: Array(9).fill(null),
+      aiTimer: null,
+      endTimer: null
+    };
+
+    const TTT_LINES = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8],
+      [0, 3, 6], [1, 4, 7], [2, 5, 8],
+      [0, 4, 8], [2, 4, 6]
+    ];
+
+    function startTicTacToe() {
+      if (minigame.active || ttt.active) return;
+      if (state.workStartedAt || state.walkStartedAt || state.sleeping) {
+        say("Gerade unpassend für eine Runde Tic-Tac-Toe!");
+        return;
+      }
+
+      const overlay = document.getElementById("minigame-overlay");
+      const arena = document.getElementById("minigame-arena");
+      const wrap = document.getElementById("ttt-wrap");
+      const timeEl = document.getElementById("mg-time");
+      const scoreEl = document.getElementById("mg-score");
+      const closeBtn = document.getElementById("mg-close");
+      if (!overlay || !wrap) return;
+
+      ttt.active = true;
+      ttt.board = Array(9).fill(null);
+
+      if (arena) arena.style.display = "none";
+      wrap.style.display = "flex";
+      overlay.classList.add("is-open");
+
+      if (timeEl) timeEl.textContent = "Du: ✦";
+      if (scoreEl) scoreEl.textContent = "Dein Zug";
+      if (closeBtn) closeBtn.onclick = () => finishTicTacToe("cancel");
+
+      say("Auf eine Runde Tic-Tac-Toe! Du fängst an.");
+      renderTicTacToe();
+    }
+
+    function renderTicTacToe(winLine = []) {
+      const grid = document.getElementById("ttt-grid");
+      if (!grid) return;
+
+      grid.innerHTML = ttt.board.map((val, idx) => {
+        const isWin = winLine.includes(idx);
+        const label = val === "P" ? "✦" : val === "A" ? "◈" : "";
+        const disabled = !ttt.active || Boolean(val);
+        return `
+          <button type="button"
+            class="ttt-cell ${isWin ? "is-win" : ""}"
+            ${disabled ? "disabled" : ""}
+            onclick="playTicTacToeMove(${idx})">${label}</button>
+        `;
+      }).join("");
+    }
+
+    function checkTttWinner(board) {
+      for (const line of TTT_LINES) {
+        const [a, b, c] = line;
+        if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+          return { winner: board[a], line };
+        }
+      }
+      if (board.every(Boolean)) return { winner: "draw", line: [] };
+      return null;
+    }
+
+    function playTicTacToeMove(idx) {
+      if (!ttt.active || ttt.board[idx]) return;
+
+      ttt.board[idx] = "P";
+      SFX.move();
+      const res = checkTttWinner(ttt.board);
+      if (res) {
+        renderTicTacToe(res.line);
+        return scheduleTttFinish(res.winner);
+      }
+
+      renderTicTacToe();
+      const scoreEl = document.getElementById("mg-score");
+      if (scoreEl) scoreEl.textContent = "Abigail…";
+
+      ttt.aiTimer = setTimeout(() => {
+        if (!ttt.active) return;
+        const move = pickAiMove(ttt.board);
+        if (move !== -1) ttt.board[move] = "A";
+
+        const afterAi = checkTttWinner(ttt.board);
+        if (afterAi) {
+          renderTicTacToe(afterAi.line);
+          return scheduleTttFinish(afterAi.winner);
+        }
+        renderTicTacToe();
+        if (scoreEl) scoreEl.textContent = "Dein Zug";
+      }, 380);
+    }
+
+    function pickAiMove(board) {
+      // 1. Gewinnzug für Abigail
+      for (let i = 0; i < 9; i++) {
+        if (!board[i]) {
+          const copy = [...board];
+          copy[i] = "A";
+          if (checkTttWinner(copy)?.winner === "A") return i;
+        }
+      }
+      // 2. Spieler blocken
+      for (let i = 0; i < 9; i++) {
+        if (!board[i]) {
+          const copy = [...board];
+          copy[i] = "P";
+          if (checkTttWinner(copy)?.winner === "P") return i;
+        }
+      }
+      // 3. Mitte oder freies Feld
+      if (!board[4]) return 4;
+      const free = board.map((v, i) => (v ? null : i)).filter(v => v !== null);
+      return free.length ? free[Math.floor(Math.random() * free.length)] : -1;
+    }
+
+    function scheduleTttFinish(outcome) {
+      ttt.active = false;
+      clearTimeout(ttt.aiTimer);
+      ttt.endTimer = setTimeout(() => finishTicTacToe(outcome), 950);
+    }
+
+    function finishTicTacToe(outcome) {
+      ttt.active = false;
+      clearTimeout(ttt.aiTimer);
+      clearTimeout(ttt.endTimer);
+      ttt.aiTimer = null;
+      ttt.endTimer = null;
+
+      const overlay = document.getElementById("minigame-overlay");
+      const arena = document.getElementById("minigame-arena");
+      const wrap = document.getElementById("ttt-wrap");
+      if (wrap) wrap.style.display = "none";
+      if (arena) arena.style.display = "";
+      if (overlay) overlay.classList.remove("is-open");
+
+      if (outcome === "cancel") return;
+
+      if (outcome === "P") {
+        SFX.win();
+        state.fun = clamp(state.fun + 22);
+        state.happy = clamp(state.happy + 14);
+        state.zeni += 4;
+        setTempMood("play", "🏆 +22 Spaß · +4 Z");
+        say("Whoa, du hast gewonnen! Stark gespielt!");
+      } else if (outcome === "draw") {
+        state.fun = clamp(state.fun + 14);
+        state.happy = clamp(state.happy + 8);
+        state.zeni += 2;
+        setTempMood("play", "🤝 +14 Spaß · +2 Z");
+        say("Unentschieden – das war richtig knapp!");
+      } else {
+        SFX.lose();
+        state.fun = clamp(state.fun + 10);
+        state.happy = clamp(state.happy + 5);
+        setTempMood("pet", "◈ +10 Spaß");
+        say("Hihi, diesmal ging der Punkt an mich! Revanche?");
+      }
+
+      state.energy = clamp(state.energy - 4);
+      saveState();
+      updateUI();
+    }
+
+let rps = {
+      active: false,
+      playerWins: 0,
+      aiWins: 0,
+      round: 1,
+      locked: false,
+      endTimer: null
+    };
+
+    const RPS_META = {
+      rock:     { icon: "🪨", label: "Stein",  beats: "scissors" },
+      paper:    { icon: "📄", label: "Papier", beats: "rock" },
+      scissors: { icon: "✂️", label: "Schere", beats: "paper" }
+    };
+
+    function launchMinigame(mode) {
+      closeGameMenu();
+      if (mode === "ttt") {
+        startTicTacToe();
+      } else if (mode === "rps") {
+        startRpsGame();
+      } else {
+        startPlayMinigame();
+      }
+    }
+
+    function startRpsGame() {
+      if (minigame.active || ttt.active || rps.active) return;
+      if (state.workStartedAt || state.walkStartedAt || state.sleeping) {
+        say("Gerade unpassend für ein Duell!");
+        return;
+      }
+
+      const overlay = document.getElementById("minigame-overlay");
+      const arena = document.getElementById("minigame-arena");
+      const tttWrap = document.getElementById("ttt-wrap");
+      const wrap = document.getElementById("rps-wrap");
+      const timeEl = document.getElementById("mg-time");
+      const scoreEl = document.getElementById("mg-score");
+      const closeBtn = document.getElementById("mg-close");
+      if (!overlay || !wrap) return;
+
+      rps = { active: true, playerWins: 0, aiWins: 0, round: 1, locked: false, endTimer: null };
+
+      if (arena) arena.style.display = "none";
+      if (tttWrap) tttWrap.style.display = "none";
+      wrap.style.display = "flex";
+      overlay.classList.add("is-open");
+
+      document.getElementById("rps-player-pick").textContent = "?";
+      document.getElementById("rps-ai-pick").textContent = "?";
+      document.getElementById("rps-result").textContent = "Best of 3 – Runde 1";
+      document.querySelectorAll(".rps-btn").forEach(b => (b.disabled = false));
+
+      if (timeEl) timeEl.textContent = "Runde 1/3";
+      if (scoreEl) scoreEl.textContent = "0 : 0";
+      if (closeBtn) closeBtn.onclick = () => finishRpsGame("cancel");
+
+      say("Schere, Stein, Papier – Best of 3! Zeig mir deinen Zug.");
+    }
+
+    function playRpsRound(playerChoice) {
+      if (!rps.active || rps.locked) return;
+      rps.locked = true;
+      SFX.move();
+
+      const keys = Object.keys(RPS_META);
+      const aiChoice = keys[Math.floor(Math.random() * keys.length)];
+
+      document.getElementById("rps-player-pick").textContent = RPS_META[playerChoice].icon;
+      document.getElementById("rps-ai-pick").textContent = RPS_META[aiChoice].icon;
+
+      const resultEl = document.getElementById("rps-result");
+      let text = "";
+
+      if (playerChoice === aiChoice) {
+        text = "Unentschieden!";
+      } else if (RPS_META[playerChoice].beats === aiChoice) {
+        rps.playerWins += 1;
+        text = "Punkt für dich!";
+      } else {
+        rps.aiWins += 1;
+        text = "Punkt für Abigail!";
+      }
+
+      if (resultEl) resultEl.textContent = text;
+      const scoreEl = document.getElementById("mg-score");
+      if (scoreEl) scoreEl.textContent = `${rps.playerWins} : ${rps.aiWins}`;
+
+      const matchOver = rps.playerWins === 2 || rps.aiWins === 2 || rps.round >= 3;
+      if (matchOver) {
+        document.querySelectorAll(".rps-btn").forEach(b => (b.disabled = true));
+        const outcome =
+          rps.playerWins > rps.aiWins ? "win" :
+          rps.playerWins < rps.aiWins ? "lose" : "draw";
+        rps.endTimer = setTimeout(() => finishRpsGame(outcome), 950);
+        return;
+      }
+
+      rps.round += 1;
+      const timeEl = document.getElementById("mg-time");
+      if (timeEl) timeEl.textContent = `Runde ${rps.round}/3`;
+      rps.endTimer = setTimeout(() => {
+        if (!rps.active) return;
+        rps.locked = false;
+        document.getElementById("rps-player-pick").textContent = "?";
+        document.getElementById("rps-ai-pick").textContent = "?";
+        if (resultEl) resultEl.textContent = `Runde ${rps.round} – dein Zug!`;
+      }, 650);
+    }
+
+   function finishRpsGame(outcome) {
+      rps.active = false;
+      rps.locked = false;
+      clearTimeout(rps.endTimer);
+      rps.endTimer = null;
+
+      const overlay = document.getElementById("minigame-overlay");
+      const arena = document.getElementById("minigame-arena");
+      const wrap = document.getElementById("rps-wrap");
+      if (wrap) wrap.style.display = "none";
+      if (arena) arena.style.display = "";
+      if (overlay) overlay.classList.remove("is-open");
+
+      if (outcome === "cancel") return;
+
+      if (outcome === "win") {
+        SFX.win();
+        state.fun = clamp(state.fun + 20);
+        state.happy = clamp(state.happy + 12);
+        state.zeni += 3;
+        setTempMood("play", "🏆 +20 Spaß · +3 Z");
+        say("Du hast das Duell gewonnen! Richtig gutes Gespür.");
+      } else if (outcome === "draw") {
+        state.fun = clamp(state.fun + 13);
+        state.happy = clamp(state.happy + 7);
+        state.zeni += 1;
+        setTempMood("play", "🤝 +13 Spaß · +1 Z");
+        say("Gleichstand – ein faires Duell!");
+      } else {
+        SFX.lose();
+        state.fun = clamp(state.fun + 9);
+        state.happy = clamp(state.happy + 5);
+        setTempMood("pet", "✂️ +9 Spaß");
+        say("Hihi, diesmal hatte ich den richtigen Riecher!");
+      }
+
+      state.energy = clamp(state.energy - 3);
+      saveState();
+      updateUI();
     }
 
     function actionSleep() {
@@ -1274,6 +2034,7 @@
      state.inventory[foodId]--;
      state.hunger = clamp(state.hunger + item.hunger);
      state.energy = clamp(state.energy + item.energy);
+     SFX.eat();
      setTempMood(item.mood || "eat", `+${item.hunger} Hunger`);
      say(randomLine(item.lines));
      saveState();
@@ -1454,7 +2215,9 @@ function updateWorkUI() {
       const isBusy = isWorking || isWalking;
 
       screen.classList.toggle("is-walking", isWalking);
-      screen.classList.toggle("walk-meadow", isWalking);
+      const useNightWalk = isWalking && (state.sleeping || isNightTime() || state.moodBg === "night");
+      screen.classList.toggle("walk-meadow", isWalking && !useNightWalk);
+      screen.classList.toggle("walk-meadow-night", useNightWalk);
 
       const walkBtn = document.getElementById("walk-btn");
       if (walkBtn) {
@@ -1526,11 +2289,12 @@ function updateWorkUI() {
       }
     }
 
-    loadState();
-    setMoodBackground(state.moodBg || getAutoBackground());
-    completeOrders();
-    updateUI();
-    updateWorkUI();
+   loadState();
+   setMoodBackground(state.moodBg || getAutoBackground());
+   completeOrders();
+   updateUI();
+   updateSoundUI();
+   updateWorkUI();
 
     if (state.workStartedAt && state.energy <= 0) {
       stopHomeOffice("Ich bin komplett KO – ich mache jetzt Feierabend!");
